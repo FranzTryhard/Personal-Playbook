@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Personal Playbook</title>
+  <script>
+    (function () {
+      try {
+        if (window.localStorage.getItem('personal_playbook_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="font-body antialiased">
+  <div class="app-shell min-h-screen flex flex-col lg:flex-row">
+    <div id="app-shell-nav" class="contents"></div>
+
+    <!-- Main Content Area -->
+    <main id="app-main" class="flex-1 min-w-0 p-gutter-lg lg:p-gutter-xl">
+      <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl">
+        <!-- Global Toast Notice -->
+        <div id="app-toast" class="hidden pb-toast flex items-center justify-between gap-gutter-md" role="status" aria-live="polite">
+          <span id="app-toast-text" class="font-body text-body-sm pb-text"></span>
+          <button id="app-toast-close" type="button" aria-label="Dismiss notice" class="pb-text-muted hover:opacity-80">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <!-- Active View Mount -->
+        <div id="view-root" class="flex flex-col gap-gutter-xl"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/router.js"></script>
+
+  <script src="assets/js/pages/dashboard.js"></script>
+  <script src="assets/js/pages/my-pillars.js"></script>
+  <script src="assets/js/pages/daily-tracker.js"></script>
+  <script src="assets/js/pages/habit-tracker.js"></script>
+  <script src="assets/js/pages/time-blocking.js"></script>
+  <script src="assets/js/pages/pressure-plan.js"></script>
+  <script src="assets/js/pages/team-insight.js"></script>
+  <script src="assets/js/pages/workspace-reset.js"></script>
+  <script src="assets/js/pages/weekly-reflection.js"></script>
+  <script src="assets/js/pages/final-submission.js"></script>
+  <script src="assets/js/pages/settings.js"></script>
+
+  <script>
+    window.PlaybookRouter.start();
+  </script>
+</body>
+</html>

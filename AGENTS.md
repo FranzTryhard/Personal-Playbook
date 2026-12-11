@@ -1,0 +1,119 @@
+# AGENTS.md — Personal Playbook Web App
+
+Handoff guide summarizing the architecture, completed work, verification status, and remaining priorities for `Personal-Playbook-Web-app`.
+
+---
+
+## 1. Project Context & Purpose
+
+- **Goal:** Client-side personal productivity and reflection tracker for the 9-day Personal Playbook assignment (**Dec 11 – Dec 19, 2026**).
+- **Source-of-Truth Assignment Docs (parent workspace):**
+  - `../01-Personal-Playbook/guide.docx` — 8-day milestone schedule (Dec 12–19).
+  - `../01-Personal-Playbook/Personal_Playbook_Tracker.xlsx` — 8-sheet workbook (`Start Here`, `Four Pillars`, `7-Day Daily Log`, `Habit Cut Tracker`, `Time-Block Day`, `Team Insight`, `Workspace Reset`, `Week Reflection`).
+- **Runtime Requirement:** Zero build step; must work cleanly both when opened directly via `file://` (`index.html`) and when served over `http://localhost`.
+
+---
+
+## 2. Current Architecture & File Map
+
+```text
+Personal-Playbook-Web-app/
+├── AGENTS.md                       # This handoff guide
+├── index.html                      # Persistent SPA shell (sidebar + #app-toast + #view-root)
+├── pages/                          # Lightweight redirect stubs -> ../index.html#/<route>
+│   ├── my-pillars.html
+│   ├── daily-tracker.html
+│   ├── habit-tracker.html
+│   ├── time-blocking.html
+│   ├── pressure-plan.html
+│   ├── team-insight.html
+│   ├── workspace-reset.html
+│   ├── weekly-reflection.html
+│   ├── final-submission.html
+│   └── settings.html
+└── assets/
+    ├── css/
+    │   └── styles.css              # Shell layout lock, scrollbar stability, view fade, icon helpers
+    └── js/
+        ├── tailwind-config.js      # Shared Tailwind Play CDN config (tokens, typography, dark-* palette)
+        ├── store.js                # window.PlaybookStore (localStorage, migrations, metrics, JSON I/O)
+        ├── layout.js               # window.PlaybookUI (persistent sidebar, mobile drawer, toast, escapeHtml)
+        ├── router.js               # window.PlaybookRouter (hash routing #/<page> + lifecycle mount/unmount)
+        └── pages/                  # 11 view modules registered via PlaybookRouter.register(...)
+            ├── dashboard.js
+            ├── my-pillars.js
+            ├── daily-tracker.js
+            ├── habit-tracker.js
+            ├── time-blocking.js
+            ├── pressure-plan.js
+            ├── team-insight.js
+            ├── workspace-reset.js
+            ├── weekly-reflection.js
+            ├── final-submission.js
+            └── settings.js
+```
+
+### Key Architectural Decisions
+- **Classic `<script>` IIFE modules (not ES modules / `fetch`):** Kept intentionally so the app runs over `file://` without CORS failures.
+- **Persistent Hash-Routed SPA in `index.html`:** Prevents full-page reload flickering, Tailwind Play CDN re-compilation flashes, and sidebar layout shifts when switching views. `pages/*.html` are kept as meta-refresh + `window.location.replace('../index.html#/<route>')` redirects so direct file opens or bookmarks still land on the right view.
+- **`styles.css` Layout Lock:** Sets `html { overflow-y: scroll; scrollbar-gutter: stable; }` and pre-locks `.app-shell` / `#app-sidebar` (`16rem`) / `#app-main` geometry before Tailwind CDN finishes scanning.
+- **`localStorage` Key:** `personal_playbook_v1` (with in-memory fallback if storage is blocked). Schema upgrades are handled non-destructively in `store.js` via `mergeObjects()` and `migrateState()`.
+
+---
+
+## 3. Completed Work Log
+
+1. **Initial Audit & Refactoring:**
+   - Replaced legacy `dashboard/code.html` and `my_pillars/code.html` Stitch exports (which had broken `../dashboard/Dashboard.html` / `../my-pillars/MyPillars.html` links, duplicated configs, unescaped `.innerHTML`, hardcoded `95 min/day` math, and 9 stubbed `#` nav links).
+   - Built all 11 functional views backed by `PlaybookStore`.
+2. **Priority 1 — Assignment Alignment & Core Logic (Done):**
+   - **Habit Tracker:** Added `timeLostMinutes` and `replacementUsed` (`yes`/`no`) per day plus total minutes lost.
+   - **Time Blocking:** Added 9-slot full-day template (`DEFAULT_TIME_BLOCKS`, 07:00–20:30), **Load Full-Day Template** action, and separate `actualActivity`, `difference`, and `learned` inputs.
+   - **Team Insight:** Added `durationMinutes` (15–20 min), `observableChange`, and explicit `permissionAsked` checkbox with video-safety reminder.
+   - **Workspace Reset:** Updated to 6 physical + device-security items (`Before` photo, desk organization, clean devices, auto-lock, password/PIN check without storing secrets, `After` photo) plus optional photo path references.
+   - **Weekly Reflection:** Structured around the **3 exact instructor-supplied questions** (`question`, `answer` with live sentence counter targeting 2–3 sentences, `evidence`) plus carry-forward commitments.
+   - **Dashboard & Streak Logic:** Updated `dashboard.js` to display all 8 schedule milestones (Dec 12–19) and all 9 readiness items; updated `store.js` `getMetrics()` to compute consecutive **full-pillar** streak days anchored to `currentDay` (alongside `partialDaysCount`).
+3. **Page-Switch Jitter / Flicker Fix (Done):**
+   - Converted `index.html` + `assets/js/router.js` + all 11 `assets/js/pages/*.js` files into a single-shell hash router (`#/dashboard` .. `#/settings`).
+   - Updated `layout.js` (`setActiveNav`) to toggle active sidebar styling in place without re-rendering `#app-sidebar`.
+   - Added `unmount()` cleanup for modal `Escape` listener (`my-pillars.js`) and 3-minute timer interval (`pressure-plan.js`).
+4. **Full-App Design System Refinement (Done):**
+   - Standardized all 11 views (`dashboard`, `my-pillars`, `daily-tracker`, `habit-tracker`, `time-blocking`, `pressure-plan`, `team-insight`, `workspace-reset`, `weekly-reflection`, `final-submission`, `settings`) using unified `.pb-*` CSS primitives (`assets/css/styles.css`) and shared `PlaybookUI` builders (`pageHeader`, `sectionHeader`, `statCard`, `badge` in `assets/js/layout.js`).
+   - Added full Light/Dark theme support (`personal_playbook_theme` in `localStorage`, pre-paint `<head>` script in `index.html`, sidebar toggle, and Appearance card in `settings.js`). Note: this local-first app does not include a login screen.
+5. **Color Hunt Design System, Typography & Responsive Refinement (Done):**
+   - Applied the official Color Hunt palette (`#091540` Midnight Navy primary text & dark-mode surface, `#1B2CC1` Royal Blue primary actions & progress fills, `#7692FF` Periwinkle secondary accents & focus halos, `#ABD2FA` Soft Blue subtle highlights & selected backgrounds) across `assets/js/tailwind-config.js`, `assets/css/styles.css`, `assets/js/layout.js`, and all 11 views.
+   - Standardized typography (`Red Hat Text` headings/labels/stats with `28px` `.pb-stat-value`, `Lato` body with `0` letter-spacing on descriptions/dates, `Source Code Pro` reserved strictly for technical file paths and `HH:MM` timestamps).
+   - Refined Dashboard card alignment (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`, Royal Blue progress bars, numbered Step-Back Routine `.pb-step-num`, highlighted current milestone row) and standardized all 10 secondary pages using `.pb-card`, `.pb-subcard`, `.pb-row-card`, `.pb-highlight-panel`, `.pb-input`/`.pb-select`/`.pb-textarea`, `.pb-btn-*`, `.pb-badge-*`, and `.pb-day-tab`.
+
+---
+
+## 4. Verification Status
+
+Completed in CLI / Node after the latest edits:
+- **HTML link/script resolution:** All 11 `.html` files checked; all local `src` and `href` targets exist.
+- **JS syntax:** `node --check` passed on all 15 `.js` files (`0` errors).
+- **Router, Mount & Theme smoke tests:** Verified in Node that all 11 `PlaybookUI.NAV_ITEMS` routes register, render, and `mount()` cleanly (`routesMounted: 11, allMountedCleanly: true`), theme toggles `dark`/`light`, and `getMetrics()` computes progress accurately.
+
+**Blocked / Pending Live Browser QA:**
+- Attempted live Chrome DevTools QA via `browser` subagent against `http://127.0.0.1:4173/#/dashboard`, which stopped because Chrome remote debugging (`DevToolsActivePort`) was not active on the host (`ENOENT` at `C:\Users\Francis\AppData\Local\Google\Chrome\User Data\DevToolsActivePort`). Visual rendering, responsive breakpoints, and horizontal overflow should be verified in Chrome once remote debugging or manual browser preview is open.
+
+---
+
+## 5. Remaining Priorities (Next Up)
+
+1. **Priority 2 (Next) — Live Browser UI & Interaction Audit:**
+   - Serve `Personal-Playbook-Web-app` locally and verify all 11 `#/...` routes in Chrome (desktop & mobile drawer widths), checking Tailwind rendering, zero console errors, form auto-save, modal keyboard handling, and Dashboard live sync.
+2. **Priority 3 — Submission-Ready Exports (`settings.js`, `store.js`):**
+   - Add **Markdown summary** and **CSV** export buttons alongside the existing JSON backup so logs can be saved into `../02-Daily-Logs`, `../03-Pressure-Plan`, `../04-Team-Insight`, and `../07-Submission` or pasted into `Personal_Playbook_Tracker.xlsx`.
+3. **Priority 4 — Offline Resilience (Optional):**
+   - Bundle compiled CSS/fonts locally if fully offline use without internet is required (Light/Dark theme is already wired up).
+
+---
+
+## 6. Guardrails for Future Agents
+
+- **Update `AGENTS.md` first before every change:** Before making code edits or executing a new priority step, record the planned/in-progress change in `AGENTS.md` (and update verification status once done) so handoff context stays current if usage cuts out mid-task.
+- **Always escape dynamic text** rendered via template strings using `PlaybookUI.escapeHtml(...)`.
+- **Clean up global listeners/timers** inside each page module's `unmount()` hook so repeated hash switches never leak handlers.
+- **Preserve `personal_playbook_v1` compatibility** in `store.js` whenever adding fields (extend `createDefaultState()` and `migrateState()`).
+- **Keep hash links consistent (`#/<route>`):** Use `#/dashboard`, `#/my-pillars`, etc. across `layout.js`, `store.js`, and all view modules.

@@ -1,0 +1,296 @@
+/**
+ * Time Blocking View
+ */
+(function () {
+  'use strict';
+
+  var Store = window.PlaybookStore;
+  var UI = window.PlaybookUI;
+  var Router = window.PlaybookRouter;
+  if (!Store || !UI || !Router) return;
+
+  function render() {
+    var daySelectHtml =
+      '<div class="flex items-center gap-gutter-sm">' +
+        '<label for="tb-day-select" class="font-label text-label-md pb-text-muted">Day</label>' +
+        '<select id="tb-day-select" class="pb-select pb-input-compact w-auto font-label">' +
+          '<option value="1">Day 1 (Dec 12)</option>' +
+          '<option value="2">Day 2 (Dec 13)</option>' +
+          '<option value="3">Day 3 (Dec 14)</option>' +
+          '<option value="4">Day 4 (Dec 15)</option>' +
+          '<option value="5">Day 5 (Dec 16)</option>' +
+          '<option value="6">Day 6 (Dec 17)</option>' +
+          '<option value="7">Day 7 (Dec 18)</option>' +
+        '</select>' +
+      '</div>';
+
+    return (
+      UI.pageHeader({
+        eyebrow: 'Pressure Plan · Time Block',
+        title: 'Full-Day Time Blocking',
+        subtitle: 'Cover the full day (including meals, breaks, and personal time), then log Actual activity, Difference, and What you learned.',
+        actionsHtml: daySelectHtml
+      }) +
+
+      '<section aria-label="Time blocking summary" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">' +
+        UI.statCard({
+          label: 'Blocks Scheduled',
+          icon: 'calendar_view_day',
+          value: '0',
+          valueId: 'tb-stat-total',
+          subtext: 'Planned slots for selected day'
+        }) +
+        UI.statCard({
+          label: 'Completed Blocks',
+          icon: 'check_box',
+          value: '0 / 0',
+          valueId: 'tb-stat-done',
+          progressHtml: '<div class="pb-progress-track"><div id="tb-stat-bar" class="pb-progress-fill" style="width: 0%;"></div></div>',
+          subtext: 'Executed as scheduled'
+        }) +
+        UI.statCard({
+          label: 'Actuals Reviewed',
+          icon: 'compare_arrows',
+          value: '0 / 0',
+          valueId: 'tb-stat-reviewed',
+          subtext: 'With actual or variance notes'
+        }) +
+      '</section>' +
+
+      '<section class="pb-card flex flex-col gap-gutter-md">' +
+        UI.sectionHeader({
+          icon: 'add_circle',
+          title: 'Add Time Block',
+          rightHtml: '<button id="tb-seed-btn" type="button" class="pb-btn-secondary pb-btn-sm">Load Full-Day Template</button>'
+        }) +
+        '<form id="tb-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-gutter-sm items-end">' +
+          '<label class="lg:col-span-2 flex flex-col gap-gutter-xs">' +
+            '<span class="font-label text-label-sm pb-text-muted">Start</span>' +
+            '<input id="tb-start" type="time" required value="17:00" class="pb-input pb-input-compact font-mono">' +
+          '</label>' +
+          '<label class="lg:col-span-2 flex flex-col gap-gutter-xs">' +
+            '<span class="font-label text-label-sm pb-text-muted">End</span>' +
+            '<input id="tb-end" type="time" required value="18:00" class="pb-input pb-input-compact font-mono">' +
+          '</label>' +
+          '<label class="lg:col-span-4 flex flex-col gap-gutter-xs">' +
+            '<span class="font-label text-label-sm pb-text-muted">Planned activity</span>' +
+            '<input id="tb-activity" type="text" required placeholder="e.g., Dinner &amp; evening unwind" class="pb-input pb-input-compact">' +
+          '</label>' +
+          '<label class="lg:col-span-2 flex flex-col gap-gutter-xs">' +
+            '<span class="font-label text-label-sm pb-text-muted">Category</span>' +
+            '<select id="tb-category" class="pb-select pb-input-compact">' +
+              '<option value="Deep Work">Deep Work</option>' +
+              '<option value="Pillar">Pillar</option>' +
+              '<option value="Execution">Execution</option>' +
+              '<option value="Break">Break</option>' +
+              '<option value="Admin">Admin</option>' +
+            '</select>' +
+          '</label>' +
+          '<div class="lg:col-span-2">' +
+            '<button type="submit" class="pb-btn-primary pb-btn-sm w-full">' +
+              '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>' +
+              '<span>Add Block</span>' +
+            '</button>' +
+          '</div>' +
+        '</form>' +
+      '</section>' +
+
+      '<section class="pb-card flex flex-col gap-gutter-md">' +
+        UI.sectionHeader({
+          icon: 'schedule',
+          title: 'Planned vs. Actual Schedule',
+          rightHtml: UI.badge('0 / 0 completed', 'accent', 'tb-stats')
+        }) +
+        '<div id="tb-list" class="flex flex-col gap-gutter-md"></div>' +
+      '</section>'
+    );
+  }
+
+  function mount(root, state) {
+    var tb = state.timeBlocking;
+    var daySelect = root.querySelector('#tb-day-select');
+    var form = root.querySelector('#tb-form');
+    var seedBtn = root.querySelector('#tb-seed-btn');
+    var listEl = root.querySelector('#tb-list');
+    var statsEl = root.querySelector('#tb-stats');
+    var statTotalEl = root.querySelector('#tb-stat-total');
+    var statDoneEl = root.querySelector('#tb-stat-done');
+    var statBarEl = root.querySelector('#tb-stat-bar');
+    var statReviewedEl = root.querySelector('#tb-stat-reviewed');
+
+    daySelect.value = String(tb.selectedDay || 4);
+
+    function updateSummary(dayBlocks) {
+      var doneCount = dayBlocks.filter(function (b) { return b.done; }).length;
+      var reviewedCount = dayBlocks.filter(function (b) {
+        return (b.actualActivity && b.actualActivity.trim()) || (b.difference && b.difference.trim());
+      }).length;
+      var pct = dayBlocks.length > 0 ? Math.round((doneCount / dayBlocks.length) * 100) : 0;
+
+      if (statsEl) {
+        statsEl.textContent = doneCount + ' / ' + dayBlocks.length + ' completed';
+        statsEl.className = (dayBlocks.length > 0 && doneCount === dayBlocks.length)
+          ? 'pb-badge pb-badge-success tabular-nums'
+          : 'pb-badge pb-badge-accent tabular-nums';
+      }
+      if (statTotalEl) statTotalEl.textContent = String(dayBlocks.length);
+      if (statDoneEl) statDoneEl.textContent = doneCount + ' / ' + dayBlocks.length;
+      if (statBarEl) statBarEl.style.width = pct + '%';
+      if (statReviewedEl) statReviewedEl.textContent = reviewedCount + ' / ' + dayBlocks.length;
+    }
+
+    function renderBlocks() {
+      var selectedDay = parseInt(daySelect.value, 10) || 4;
+      var dayBlocks = (tb.blocks || [])
+        .filter(function (b) { return b.day === selectedDay; })
+        .sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+
+      updateSummary(dayBlocks);
+
+      if (dayBlocks.length === 0) {
+        listEl.innerHTML = '<p class="font-body text-body-sm pb-text-muted">No time blocks added for Day ' + selectedDay + ' yet. Add blocks above or click "Load Full-Day Template".</p>';
+        return;
+      }
+
+      listEl.innerHTML = dayBlocks.map(function (block) {
+        var idEsc = UI.escapeHtml(block.id);
+        return (
+          '<div class="pb-row-card flex flex-col gap-gutter-sm">' +
+            '<div class="flex flex-wrap items-center justify-between gap-gutter-sm">' +
+              '<div class="flex flex-wrap items-center gap-gutter-sm min-w-0">' +
+                '<input type="checkbox" data-tb-check="' + idEsc + '" class="tb-check pb-checkbox"' + (block.done ? ' checked' : '') + '>' +
+                '<span class="font-mono text-mono-md pb-text-primary tabular-nums shrink-0">' + UI.escapeHtml(block.start) + ' – ' + UI.escapeHtml(block.end) + '</span>' +
+                '<span class="font-title text-title-sm pb-text ' + (block.done ? 'line-through opacity-70' : '') + '">' + UI.escapeHtml(block.activity) + '</span>' +
+                UI.badge(block.category, block.done ? 'success' : 'accent') +
+              '</div>' +
+              '<button type="button" data-tb-delete="' + idEsc + '" aria-label="Remove block" class="tb-delete-btn pb-btn-secondary pb-btn-sm">' +
+                '<span class="material-symbols-outlined text-[16px]">delete</span>' +
+              '</button>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">' +
+              '<label class="flex flex-col gap-gutter-xs">' +
+                '<span class="font-label text-label-sm pb-text-muted">Actual activity</span>' +
+                '<input type="text" data-tb-field="actualActivity" data-tb-id="' + idEsc + '" value="' + UI.escapeHtml(block.actualActivity || '') + '" placeholder="What actually happened?" class="tb-field-input pb-input pb-input-compact">' +
+              '</label>' +
+              '<label class="flex flex-col gap-gutter-xs">' +
+                '<span class="font-label text-label-sm pb-text-muted">Difference / what changed</span>' +
+                '<input type="text" data-tb-field="difference" data-tb-id="' + idEsc + '" value="' + UI.escapeHtml(block.difference || '') + '" placeholder="Delay, distraction, or exact match..." class="tb-field-input pb-input pb-input-compact">' +
+              '</label>' +
+              '<label class="flex flex-col gap-gutter-xs">' +
+                '<span class="font-label text-label-sm pb-text-muted">What I learned</span>' +
+                '<input type="text" data-tb-field="learned" data-tb-id="' + idEsc + '" value="' + UI.escapeHtml(block.learned || '') + '" placeholder="Adjustment for future blocks..." class="tb-field-input pb-input pb-input-compact">' +
+              '</label>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    daySelect.addEventListener('change', function () {
+      tb.selectedDay = parseInt(daySelect.value, 10) || 4;
+      Store.saveState(state);
+      renderBlocks();
+    });
+
+    seedBtn.addEventListener('click', function () {
+      var selectedDay = parseInt(daySelect.value, 10) || 4;
+      var existingForDay = (tb.blocks || []).some(function (b) { return b.day === selectedDay; });
+      if (existingForDay && !window.confirm('Add the full-day template blocks to Day ' + selectedDay + '?')) {
+        return;
+      }
+      Store.DEFAULT_TIME_BLOCKS.forEach(function (tpl, idx) {
+        tb.blocks.push({
+          id: 'tb-' + Date.now() + '-' + idx,
+          day: selectedDay,
+          start: tpl.start,
+          end: tpl.end,
+          activity: tpl.activity,
+          category: tpl.category,
+          actualActivity: '',
+          difference: '',
+          learned: '',
+          done: false
+        });
+      });
+      Store.addActivity(state, 'Loaded full-day time-block template for Day ' + selectedDay, 'time-block');
+      Store.saveState(state);
+      renderBlocks();
+      UI.showToast('Full-day template added to Day ' + selectedDay + '.');
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var start = root.querySelector('#tb-start').value;
+      var end = root.querySelector('#tb-end').value;
+      var activity = root.querySelector('#tb-activity').value.trim();
+      var category = root.querySelector('#tb-category').value;
+      var selectedDay = parseInt(daySelect.value, 10) || 4;
+
+      if (!activity) return;
+
+      tb.blocks.push({
+        id: 'tb-' + Date.now(),
+        day: selectedDay,
+        start: start,
+        end: end,
+        activity: activity,
+        category: category,
+        actualActivity: '',
+        difference: '',
+        learned: '',
+        done: false
+      });
+
+      root.querySelector('#tb-activity').value = '';
+      Store.addActivity(state, 'Added time block on Day ' + selectedDay + ': ' + activity, 'time-block');
+      Store.saveState(state);
+      renderBlocks();
+      UI.showToast('Time block added.');
+    });
+
+    listEl.addEventListener('change', function (e) {
+      if (e.target.classList.contains('tb-check')) {
+        var id = e.target.getAttribute('data-tb-check');
+        var item = tb.blocks.find(function (b) { return b.id === id; });
+        if (item) {
+          item.done = e.target.checked;
+          Store.saveState(state);
+          renderBlocks();
+        }
+      }
+    });
+
+    listEl.addEventListener('input', function (e) {
+      if (e.target.classList.contains('tb-field-input')) {
+        var id = e.target.getAttribute('data-tb-id');
+        var field = e.target.getAttribute('data-tb-field');
+        var item = tb.blocks.find(function (b) { return b.id === id; });
+        if (item && field) {
+          item[field] = e.target.value;
+          Store.saveState(state);
+          var selectedDay = parseInt(daySelect.value, 10) || 4;
+          var dayBlocks = (tb.blocks || []).filter(function (b) { return b.day === selectedDay; });
+          updateSummary(dayBlocks);
+        }
+      }
+    });
+
+    listEl.addEventListener('click', function (e) {
+      var delBtn = e.target.closest('.tb-delete-btn');
+      if (delBtn) {
+        var id = delBtn.getAttribute('data-tb-delete');
+        tb.blocks = tb.blocks.filter(function (b) { return b.id !== id; });
+        Store.saveState(state);
+        renderBlocks();
+      }
+    });
+
+    renderBlocks();
+  }
+
+  Router.register('time-blocking', {
+    title: 'Time Blocking',
+    render: render,
+    mount: mount
+  });
+})();
