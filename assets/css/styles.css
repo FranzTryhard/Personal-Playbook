@@ -644,3 +644,198 @@ body {
   outline: 2px solid var(--pb-accent);
   outline-offset: 2px;
 }
+
+/* Submission Center: report preview (paper view) */
+.pb-report {
+  background-color: var(--pb-surface-lowest);
+  border: 1px solid var(--pb-outline-variant);
+  border-radius: var(--pb-radius-sm);
+  padding: 24px;
+  max-height: 640px;
+  overflow: auto;
+  color: var(--pb-on-surface);
+}
+
+.pb-report-title {
+  background-color: var(--pb-navy);
+  color: #ffffff;
+  border-radius: var(--pb-radius-sm);
+  padding: 28px 24px;
+  margin-bottom: 16px;
+  border-bottom: 4px solid var(--pb-royal);
+}
+
+.pb-report-title h1 {
+  font-family: "Red Hat Text", sans-serif;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.pb-report-title p {
+  font-family: "Lato", sans-serif;
+  font-size: 14px;
+  margin: 4px 0 0;
+  color: var(--pb-soft-blue);
+}
+
+.pb-report-h1 {
+  font-family: "Red Hat Text", sans-serif;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  margin: 8px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--pb-primary);
+}
+
+.pb-report-h2 {
+  font-family: "Red Hat Text", sans-serif;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--pb-primary);
+  margin: 18px 0 8px;
+}
+
+.pb-report-h3 {
+  font-family: "Red Hat Text", sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  margin: 14px 0 6px;
+}
+
+.pb-report-p {
+  font-size: 13px;
+  line-height: 20px;
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+
+.pb-report-p.is-muted,
+.pb-report .is-blank {
+  color: var(--pb-on-surface-variant);
+}
+
+.pb-report .is-blank {
+  font-style: italic;
+}
+
+.pb-report-kv {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.pb-report-kv dt {
+  font-family: "Red Hat Text", sans-serif;
+  font-weight: 600;
+}
+
+.pb-report-kv dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .pb-report-kv {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .pb-report-kv dd {
+    margin-bottom: 8px;
+  }
+}
+
+.pb-report-ul {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  list-style: disc;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.pb-report-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 10px;
+}
+
+.pb-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.pb-report-table th {
+  text-align: left;
+  background-color: var(--pb-navy);
+  color: #ffffff;
+  font-family: "Red Hat Text", sans-serif;
+  font-weight: 600;
+  padding: 6px 8px;
+  border: 1px solid var(--pb-outline-variant);
+}
+
+.pb-report-table td {
+  padding: 6px 8px;
+  vertical-align: top;
+  border: 1px solid var(--pb-outline-variant);
+  overflow-wrap: anywhere;
+}
+
+.pb-report-table tbody tr:nth-child(even) td {
+  background-color: var(--pb-highlight-bg);
+}
+
+.pb-report-note {
+  border-radius: var(--pb-radius-sm);
+  padding: 10px 14px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 19px;
+  background-color: var(--pb-highlight-bg);
+  border: 1px solid var(--pb-soft-blue);
+}
+
+.pb-report-note.is-warn {
+  background-color: var(--pb-warning-container);
+  color: var(--pb-on-warning-container);
+  border-color: transparent;
+}
+
+.pb-report-note.is-ok {
+  background-color: var(--pb-success-container);
+  color: var(--pb-on-success-container);
+  border-color: transparent;
+}
+
+.pb-report-fig {
+  margin: 0 0 12px;
+}
+
+.pb-report-fig img {
+  display: block;
+  max-width: min(100%, 480px);
+  border-radius: var(--pb-radius-sm);
+  border: 1px solid var(--pb-outline-variant);
+}
+
+.pb-report-fig figcaption {
+  font-size: 12px;
+  color: var(--pb-on-surface-variant);
+  margin-top: 4px;
+}
+
+.pb-report-break {
+  border: 0;
+  border-top: 1px dashed var(--pb-outline-variant);
+  margin: 20px 0;
+}

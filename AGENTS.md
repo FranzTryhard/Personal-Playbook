@@ -85,6 +85,17 @@ Personal-Playbook-Web-app/
    - Standardized typography (`Red Hat Text` headings/labels/stats with `28px` `.pb-stat-value`, `Lato` body with `0` letter-spacing on descriptions/dates, `Source Code Pro` reserved strictly for technical file paths and `HH:MM` timestamps).
    - Refined Dashboard card alignment (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`, Royal Blue progress bars, numbered Step-Back Routine `.pb-step-num`, highlighted current milestone row) and standardized all 10 secondary pages using `.pb-card`, `.pb-subcard`, `.pb-row-card`, `.pb-highlight-panel`, `.pb-input`/`.pb-select`/`.pb-textarea`, `.pb-btn-*`, `.pb-badge-*`, and `.pb-day-tab`.
 
+6. **Submission Center & PDF Export (DONE Dec 12, 2026; real-PDF visual check still pending):**
+   - **Goal:** Let the user review all 21 rubric criteria, preview the report, and download submission-ready files (complete report PDF, per-section PDFs, workspace photos, ZIP package) without fabricating or auto-completing anything.
+   - **Planned changes (additive only):**
+     - New route `#/submission-center` (`assets/js/pages/submission-center.js`, nav item added in `layout.js`, stub `pages/submission-center.html`, script tags in `index.html`).
+     - New non-DOM modules under `assets/js/submission/`: `rubric.js` (21 criteria evaluator), `photos.js` (before/after photo storage in its own localStorage key `personal_playbook_photos_v1`), `report.js` (report model + HTML preview renderer), `pdf.js` (jsPDF renderer, lazy-loaded from cdnjs, plus ZIP packaging via JSZip).
+     - `store.js`: only one additive change — `finalSubmission.reportDetails` defaults in `createDefaultState()` (old saves pick the defaults up automatically through `mergeObjects()`; no existing field changed).
+     - `styles.css`: appended `.pb-report-*` preview styles only.
+   - **Rules this feature follows:** never auto-fill or auto-complete data; unlogged days print "No entries recorded"; unchanged app default text is flagged as a notice; teammate name and conversation topic are excluded from exports unless the user opts in.
+   - **Starter-content rule:** unchanged app default text (pillars, habit, step-back routine, Day 4 time-block template, `15–20 min` duration placeholder) counts as incomplete until the user edits it or ticks the matching confirmation under Report details (`finalSubmission.reportDetails.confirmedStarter`).
+   - **Note on the 21 criteria:** the official rubric text was not available in the repo, so the 21 criteria in `rubric.js` are derived from the user's requirement list. Replace/reword them there if the course rubric differs.
+
 ---
 
 ## 4. Verification Status
@@ -93,6 +104,8 @@ Completed in CLI / Node after the latest edits:
 - **HTML link/script resolution:** All 11 `.html` files checked; all local `src` and `href` targets exist.
 - **JS syntax:** `node --check` passed on all 15 `.js` files (`0` errors).
 - **Router, Mount & Theme smoke tests:** Verified in Node that all 11 `PlaybookUI.NAV_ITEMS` routes register, render, and `mount()` cleanly (`routesMounted: 11, allMountedCleanly: true`), theme toggles `dark`/`light`, and `getMetrics()` computes progress accurately.
+
+- **Submission Center (Node + headless Chromium, jsPDF stubbed):** `node --check` passes on all new/changed JS; blank state scores 0/21; fully logged sample scores 21/21; teammate name/topic stay out of the report unless opted in; HTML in user text is escaped; page mounts with no console errors, photo upload, per-photo download, section/full PDF and ZIP downloads fire, other routes still mount. Real jsPDF layout (page breaks, table widths) has NOT been visually checked because the sandbox had no network.
 
 **Blocked / Pending Live Browser QA:**
 - Attempted live Chrome DevTools QA via `browser` subagent against `http://127.0.0.1:4173/#/dashboard`, which stopped because Chrome remote debugging (`DevToolsActivePort`) was not active on the host (`ENOENT` at `C:\Users\Francis\AppData\Local\Google\Chrome\User Data\DevToolsActivePort`). Visual rendering, responsive breakpoints, and horizontal overflow should be verified in Chrome once remote debugging or manual browser preview is open.
