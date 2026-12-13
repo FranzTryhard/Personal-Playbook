@@ -30,7 +30,7 @@
       UI.pageHeader({
         eyebrow: 'Overview',
         title: 'Assignment Overview',
-        subtitle: 'Track your seven-day pillar practice, daily commitments, and final video readiness.',
+        subtitle: 'Track your seven-day pillar practice, daily commitments, and submission readiness.',
         actionsHtml: daySelectHtml
       }) +
 
@@ -130,12 +130,12 @@
             UI.sectionHeader({
               icon: 'fact_check',
               title: 'Submission Readiness',
-              rightHtml: UI.badge('1 / 9', 'accent', 'readiness-count')
+              rightHtml: UI.badge('0 / 21', 'accent', 'readiness-count')
             }) +
-            '<div class="pb-progress-track"><div id="readiness-bar" class="pb-progress-fill" style="width: 11%;"></div></div>' +
+            '<div class="pb-progress-track"><div id="readiness-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
             '<ul id="readiness-summary-list" class="flex flex-col gap-gutter-xs"></ul>' +
           '</div>' +
-          '<a href="#/final-submission" class="pb-btn-primary w-full">Prepare Final Video</a>' +
+          '<a href="#/submission-center" class="pb-btn-primary w-full">Open Submission</a>' +
         '</article>' +
       '</section>'
     );
@@ -272,23 +272,28 @@
       var readinessCount = root.querySelector('#readiness-count');
       var readinessBar = root.querySelector('#readiness-bar');
       var readinessList = root.querySelector('#readiness-summary-list');
-      if (readinessCount && readinessList) {
-        readinessCount.textContent = metrics.readinessDone + ' / ' + metrics.readinessTotal;
-        readinessCount.className = metrics.readinessDone === metrics.readinessTotal
+      var Sub = window.PlaybookSubmission;
+      if (readinessCount && readinessList && Sub && Sub.evaluate) {
+        // One shared score: the same 21-point check the Submission page uses.
+        var result = Sub.evaluate(state, Sub.photos ? Sub.photos.getMeta() : {});
+        readinessCount.textContent = result.complete + ' / ' + result.total;
+        readinessCount.className = result.ready
           ? 'pb-badge pb-badge-success tabular-nums'
           : 'pb-badge pb-badge-accent tabular-nums';
-        if (readinessBar) {
-          var rPct = Math.round((metrics.readinessDone / metrics.readinessTotal) * 100);
-          readinessBar.style.width = rPct + '%';
-        }
-        readinessList.innerHTML = metrics.submissionChecklist.map(function (item) {
-          var icon = item.done ? 'check_box' : 'check_box_outline_blank';
-          var iconColor = item.done ? 'pb-text-success' : 'pb-text-muted';
-          var labelColor = item.done ? 'pb-text' : 'pb-text-muted';
+        if (readinessBar) readinessBar.style.width = result.pct + '%';
+        readinessList.innerHTML = Sub.SECTIONS.map(function (sec) {
+          var info = result.bySection[sec.id];
+          var done = info.complete === info.total;
+          var icon = done ? 'check_box' : 'check_box_outline_blank';
+          var iconColor = done ? 'pb-text-success' : 'pb-text-muted';
+          var labelColor = done ? 'pb-text' : 'pb-text-muted';
           return (
-            '<li class="flex items-center gap-gutter-sm py-0.5">' +
-              '<span class="material-symbols-outlined text-[16px] ' + iconColor + ' shrink-0" aria-hidden="true">' + icon + '</span>' +
-              '<a href="' + UI.escapeHtml(item.href) + '" class="font-body text-body-sm ' + labelColor + ' hover:underline">' + UI.escapeHtml(item.label) + '</a>' +
+            '<li class="flex items-center justify-between gap-gutter-sm py-0.5">' +
+              '<span class="flex items-center gap-gutter-sm min-w-0">' +
+                '<span class="material-symbols-outlined text-[16px] ' + iconColor + ' shrink-0" aria-hidden="true">' + icon + '</span>' +
+                '<a href="#/submission-center" class="font-body text-body-sm ' + labelColor + ' hover:underline">' + UI.escapeHtml(sec.title) + '</a>' +
+              '</span>' +
+              '<span class="font-label text-label-sm pb-text-muted tabular-nums">' + info.complete + ' / ' + info.total + '</span>' +
             '</li>'
           );
         }).join('');

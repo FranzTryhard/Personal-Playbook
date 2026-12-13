@@ -462,8 +462,7 @@
         var gaps = [];
         if (!hasB) gaps.push('Before photo not attached.');
         if (!hasA) gaps.push('After photo not attached.');
-        var saved = Boolean(ctx.state.finalSubmission && ctx.state.finalSubmission.manualChecks && ctx.state.finalSubmission.manualChecks.workspacePhotosSaved);
-        var notices = saved ? ['You ticked "photos saved" on Final Submission, but a photo has to be attached here to appear in the PDF.'] : [];
+        var notices = [];
         return (hasB || hasA) ? partial(gaps, notices) : missing(gaps, notices);
       }
     }

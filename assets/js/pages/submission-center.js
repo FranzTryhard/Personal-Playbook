@@ -49,7 +49,7 @@
     return (
       UI.pageHeader({
         eyebrow: 'Submission · Day 8',
-        title: 'Submission Center',
+        title: 'Submission',
         subtitle: 'Check all 21 criteria, fill in what is missing, preview the report, and download the files you will upload. Nothing here is filled in for you.',
         actionsHtml: UI.badge('0 / 21 complete', 'accent', 'sc-badge')
       }) +
@@ -169,26 +169,19 @@
         '<div id="sc-preview" class="pb-report"></div>' +
       '</section>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
+      '<section id="sc-video" class="pb-card flex flex-col gap-gutter-md scroll-mt-6">' +
         UI.sectionHeader({
           icon: 'videocam',
-          title: 'Final video file name',
-          subtitle: 'Record the video separately, then name the file before you upload it.'
+          title: 'Final reflection video',
+          subtitle: 'Plan the 5 to 7 minute video, then name the file before you upload it.',
+          rightHtml: UI.badge('5-7 min target', 'accent')
         }) +
         '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-start">' +
-          '<div class="pb-subcard flex flex-col gap-gutter-sm">' +
-            '<span class="font-label text-label-md pb-text">Naming instructions</span>' +
-            '<ul class="font-body text-body-sm pb-text-muted list-disc pl-5 space-y-1">' +
-              '<li>Length: 5 to 7 minutes.</li>' +
-              '<li>Use letters, numbers, hyphens and underscores only. No spaces.</li>' +
-              '<li>Include your name, so the file can be matched to you.</li>' +
-              '<li>Use the format the course submission page asks for. The pattern here is only a suggestion.</li>' +
-            '</ul>' +
-            '<span class="font-label text-label-sm pb-text-muted">Suggested pattern</span>' +
-            '<code id="sc-video-suggest" class="font-mono text-mono-md pb-text break-all"></code>' +
-            '<button type="button" id="sc-video-use" class="pb-btn-secondary pb-btn-sm self-start">Use this name</button>' +
-          '</div>' +
           '<div class="flex flex-col gap-gutter-sm">' +
+            '<label class="flex flex-col gap-gutter-xs">' +
+              '<span class="font-label text-label-md pb-text">Video title</span>' +
+              '<input id="sc-video-title" type="text" class="pb-input">' +
+            '</label>' +
             '<label class="flex flex-col gap-gutter-xs">' +
               '<span class="font-label text-label-md pb-text">My video file name</span>' +
               '<input id="sc-video-name" type="text" placeholder="e.g., Name_Personal-Playbook_Reflection-Video.mp4" class="pb-input font-mono">' +
@@ -197,9 +190,39 @@
               '<button type="button" id="sc-video-copy" class="pb-btn-secondary pb-btn-sm">' +
                 '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span><span>Copy name</span>' +
               '</button>' +
-              '<a href="#/final-submission" class="pb-link">Open video planner</a>' +
             '</div>' +
             '<p id="sc-video-warn" class="font-body text-body-sm pb-text-warning"></p>' +
+            '<label class="flex flex-col gap-gutter-xs">' +
+              '<span class="font-label text-label-md pb-text">Talking points and script notes</span>' +
+              '<textarea id="sc-video-notes" rows="5" placeholder="Draft key talking points or numbers to mention on camera..." class="pb-textarea"></textarea>' +
+            '</label>' +
+            '<label class="pb-row-card flex items-center gap-gutter-sm cursor-pointer">' +
+              '<input id="sc-video-recorded" type="checkbox" class="pb-checkbox">' +
+              '<span class="font-body text-body-sm pb-text">I recorded the 5 to 7 minute video</span>' +
+            '</label>' +
+          '</div>' +
+          '<div class="flex flex-col gap-gutter-sm">' +
+            '<div class="pb-subcard flex flex-col gap-gutter-sm">' +
+              '<span class="font-label text-label-md pb-text">Naming instructions</span>' +
+              '<ul class="font-body text-body-sm pb-text-muted list-disc pl-5 space-y-1">' +
+                '<li>Use letters, numbers, hyphens and underscores only. No spaces.</li>' +
+                '<li>Include your name, so the file can be matched to you.</li>' +
+                '<li>Use the format the course submission page asks for. The pattern here is only a suggestion.</li>' +
+              '</ul>' +
+              '<span class="font-label text-label-sm pb-text-muted">Suggested pattern</span>' +
+              '<code id="sc-video-suggest" class="font-mono text-mono-md pb-text break-all"></code>' +
+              '<button type="button" id="sc-video-use" class="pb-btn-secondary pb-btn-sm self-start">Use this name</button>' +
+            '</div>' +
+            '<div class="pb-subcard flex flex-col gap-gutter-xs">' +
+              '<span class="font-label text-label-md pb-text">Suggested 6-minute outline</span>' +
+              '<ul class="font-body text-body-sm pb-text-muted list-disc pl-5 space-y-1">' +
+                '<li>0:00 to 1:00: your 4 daily pillars and baseline</li>' +
+                '<li>1:00 to 2:30: 7-day consistency, wins and habit reduction</li>' +
+                '<li>2:30 to 4:00: time-blocking comparison and pressure plan practice</li>' +
+                '<li>4:00 to 5:30: teammate insight (with permission) and workspace reset</li>' +
+                '<li>5:30 to 6:30: key takeaways and ongoing commitments</li>' +
+              '</ul>' +
+            '</div>' +
           '</div>' +
         '</div>' +
       '</section>' +
@@ -246,6 +269,9 @@
       preview: root.querySelector('#sc-preview'),
       videoSuggest: root.querySelector('#sc-video-suggest'),
       videoUse: root.querySelector('#sc-video-use'),
+      videoTitle: root.querySelector('#sc-video-title'),
+      videoNotes: root.querySelector('#sc-video-notes'),
+      videoRecorded: root.querySelector('#sc-video-recorded'),
       videoName: root.querySelector('#sc-video-name'),
       videoCopy: root.querySelector('#sc-video-copy'),
       videoWarn: root.querySelector('#sc-video-warn'),
@@ -264,7 +290,11 @@
     els.reminder.value = rd.weeklyReminder || '';
     els.incIdentity.checked = Boolean(rd.includeTeammateIdentity);
     els.incTopic.checked = Boolean(rd.includeConversationTopic);
-    els.videoName.value = rd.videoFileName || '';
+    els.videoName.value = rd.videoFileName || fs.videoLinkOrFile || '';
+    els.videoTitle.value = fs.videoTitle || '';
+    els.videoNotes.value = fs.outlineNotes || '';
+    if (!fs.manualChecks) fs.manualChecks = {};
+    els.videoRecorded.checked = Boolean(fs.manualChecks.videoRecorded);
     var confirmEls = {
       pillars: root.querySelector('#sc-conf-pillars'),
       habit: root.querySelector('#sc-conf-habit'),
@@ -421,6 +451,7 @@
         : (result.total - result.complete) + ' criteria are not complete yet, so this box is locked.';
       if (rd.markedReady && !result.ready) {
         rd.markedReady = false;
+        fs.manualChecks.submissionPackaged = false;
         save();
       }
     }
@@ -484,9 +515,18 @@
     els.ready.addEventListener('change', function () {
       if (!lastResult || !lastResult.ready) { els.ready.checked = false; return; }
       rd.markedReady = els.ready.checked;
+      fs.manualChecks.submissionPackaged = els.ready.checked;
       if (rd.markedReady) Store.addActivity(state, 'Marked submission ready', 'submission');
       save();
       refresh(true);
+    });
+
+    els.videoTitle.addEventListener('input', function () { fs.videoTitle = els.videoTitle.value; save(); });
+    els.videoNotes.addEventListener('input', function () { fs.outlineNotes = els.videoNotes.value; save(); });
+    els.videoRecorded.addEventListener('change', function () {
+      fs.manualChecks.videoRecorded = els.videoRecorded.checked;
+      if (els.videoRecorded.checked) Store.addActivity(state, 'Marked final reflection video recorded', 'submission');
+      save();
     });
 
     els.previewSelect.addEventListener('change', function () { if (lastResult) renderPreview(lastResult); });
@@ -596,10 +636,25 @@
     timers = [];
   }
 
-  Router.register('submission-center', {
-    title: 'Submission Center',
+  var definition = {
+    title: 'Submission',
+    nav: 'submission-center',
     render: render,
     mount: mount,
+    unmount: unmount
+  };
+  Router.register('submission-center', definition);
+
+  // Old "Final Submission" links land here and jump to the video card.
+  Router.register('final-submission', {
+    title: definition.title,
+    nav: definition.nav,
+    render: render,
+    mount: function (root, state) {
+      mount(root, state);
+      var card = root.querySelector('#sc-video');
+      if (card && card.scrollIntoView) setTimeout(function () { card.scrollIntoView({ block: 'start' }); }, 50);
+    },
     unmount: unmount
   });
 })();

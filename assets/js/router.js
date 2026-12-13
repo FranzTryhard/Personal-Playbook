@@ -48,7 +48,7 @@
     document.title = page.title + ' — Personal Playbook';
 
     if (global.PlaybookUI) {
-      global.PlaybookUI.setActiveNav(routeId);
+      global.PlaybookUI.setActiveNav(page.nav || routeId);
       global.PlaybookUI.closeDrawer();
       global.PlaybookUI.hideToast();
     }
