@@ -96,6 +96,13 @@ Personal-Playbook-Web-app/
    - **Starter-content rule:** unchanged app default text (pillars, habit, step-back routine, Day 4 time-block template, `15–20 min` duration placeholder) counts as incomplete until the user edits it or ticks the matching confirmation under Report details (`finalSubmission.reportDetails.confirmedStarter`).
    - **Note on the 21 criteria:** the official rubric text was not available in the repo, so the 21 criteria in `rubric.js` are derived from the user's requirement list. Replace/reword them there if the course rubric differs.
 
+7. **Navigation Restructure (IN PROGRESS — started Dec 13, 2026, branch `feature/restructure-navigation`):**
+   - **Goal:** cut the 12-item menu to 5 and remove duplicated readiness scores, duplicated video/photo fields and split Pressure Plan pages. No change to the `personal_playbook_v1` data shape; only pages, routes and where inputs are shown move.
+   - **New menu (5):** Today (`#/today`), Pressure Plan (`#/pressure-plan`), Week Tasks (`#/week-tasks`), Submission (`#/submission-center`), Setup & Backup (`#/setup`).
+   - **Old routes keep working as aliases** (so saved bookmarks, `pages/*.html` stubs and in-app links still land correctly): `dashboard`, `daily-tracker` -> Today; `habit-tracker`, `time-blocking` -> Pressure Plan tabs; `team-insight`, `workspace-reset`, `weekly-reflection` -> Week Tasks tabs; `my-pillars`, `settings` -> Setup tabs; `final-submission` -> Submission (scrolls to the video card).
+   - **Phases (one commit each):** P1 single readiness score (Submission Center 21-point result replaces the 9-point lists on Dashboard/Final Submission; video planner moves into Submission). P2 inputs move to their home pages (photo upload + reset duration + reminder -> Workspace Reset; book/chapters -> Today; name -> Setup; teammate privacy toggles -> Team Insight). P3 `assets/js/composite.js` (tabbed/stacked page host that mounts the existing page modules) + merged Pressure Plan. P4 Week Tasks. P5 Today + Setup + 5-item nav.
+   - **Rules:** existing page modules are reused, not rewritten; embedded pages use a compact header (`PlaybookUI.embed`); nothing is auto-completed; every phase is smoke-tested in headless Chromium before the next.
+
 ---
 
 ## 4. Verification Status
