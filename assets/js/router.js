@@ -13,10 +13,14 @@
     pages[id] = definition;
   }
 
+  function get(id) {
+    return pages[id] || null;
+  }
+
   function parseRoute() {
     var raw = (global.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
     if (!raw || !pages[raw]) {
-      return 'dashboard';
+      return 'today';
     }
     return raw;
   }
@@ -79,7 +83,7 @@
     }
 
     if (!global.location.hash) {
-      global.history.replaceState(null, '', '#/dashboard');
+      global.history.replaceState(null, '', '#/today');
     }
 
     global.addEventListener('hashchange', renderCurrent);
@@ -88,6 +92,7 @@
 
   global.PlaybookRouter = {
     register: register,
+    get: get,
     navigate: navigate,
     parseRoute: parseRoute,
     renderCurrent: renderCurrent,

@@ -9,18 +9,18 @@
   var THEME_KEY = 'personal_playbook_theme';
 
   var NAV_ITEMS = [
-    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', href: '#/dashboard' },
-    { id: 'my-pillars', label: 'My Pillars', icon: 'view_column', href: '#/my-pillars' },
-    { id: 'daily-tracker', label: 'Daily Tracker', icon: 'check_circle', href: '#/daily-tracker' },
-    { id: 'habit-tracker', label: 'Habit Tracker', icon: 'trending_down', href: '#/habit-tracker' },
-    { id: 'time-blocking', label: 'Time Blocking', icon: 'calendar_view_day', href: '#/time-blocking' },
+    { id: 'today', label: 'Today', icon: 'today', href: '#/today' },
     { id: 'pressure-plan', label: 'Pressure Plan', icon: 'self_improvement', href: '#/pressure-plan' },
-    { id: 'team-insight', label: 'Team Insight', icon: 'forum', href: '#/team-insight' },
-    { id: 'workspace-reset', label: 'Workspace Reset', icon: 'desk', href: '#/workspace-reset' },
-    { id: 'weekly-reflection', label: 'Weekly Reflection', icon: 'edit_note', href: '#/weekly-reflection' },
+    { id: 'week-tasks', label: 'Week Tasks', icon: 'task_alt', href: '#/week-tasks' },
     { id: 'submission-center', label: 'Submission', icon: 'inventory_2', href: '#/submission-center' },
-    { id: 'settings', label: 'Settings / Data Backup', icon: 'settings', href: '#/settings' }
+    { id: 'setup', label: 'Setup & Backup', icon: 'settings', href: '#/setup' }
   ];
+
+  // When a page is shown inside a tabbed or stacked host page, its own big title is
+  // replaced by a slim header so the host page's title is the only one on screen.
+  var embedMode = false;
+  function setEmbed(on) { embedMode = Boolean(on); }
+
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -63,6 +63,14 @@
 
   // Reusable Design System Component Builders
   function pageHeader(opts) {
+    if (embedMode) {
+      var slimSub = opts.subtitle
+        ? '<p class="font-body text-body-md pb-text-muted text-pretty max-w-2xl">' + escapeHtml(opts.subtitle) + '</p>'
+        : '';
+      var slimActions = opts.actionsHtml ? '<div class="flex flex-wrap items-center gap-gutter-sm shrink-0">' + opts.actionsHtml + '</div>' : '';
+      if (!slimSub && !slimActions) return '';
+      return '<header class="pb-page-header">' + '<div class="min-w-0">' + slimSub + '</div>' + slimActions + '</header>';
+    }
     var eyebrow = opts.eyebrow ? '<span class="pb-eyebrow">' + escapeHtml(opts.eyebrow) + '</span>' : '';
     var subtitle = opts.subtitle
       ? '<p class="font-body text-body-md pb-text-muted text-pretty max-w-2xl">' + escapeHtml(opts.subtitle) + '</p>'
@@ -160,7 +168,7 @@
     mount.innerHTML =
       '<!-- Mobile Top Bar -->' +
       '<header id="app-mobile-bar" class="lg:hidden flex items-center justify-between px-gutter-md py-gutter-sm sticky top-0 z-30">' +
-        '<a href="#/dashboard" class="flex items-center gap-gutter-sm">' +
+        '<a href="#/today" class="flex items-center gap-gutter-sm">' +
           '<span class="pb-brand-badge"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span></span>' +
           '<span class="font-headline text-title-sm pb-text">Personal Playbook</span>' +
         '</a>' +
@@ -176,7 +184,7 @@
       '<aside id="app-sidebar" class="hidden lg:flex fixed lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto inset-y-0 left-0 z-50 w-64 shrink-0 flex-col justify-between p-gutter-md">' +
         '<div class="flex flex-col gap-gutter-lg">' +
           '<div class="flex items-center justify-between px-gutter-xs pt-gutter-xs">' +
-            '<a href="#/dashboard" class="flex items-center gap-gutter-sm min-w-0">' +
+            '<a href="#/today" class="flex items-center gap-gutter-sm min-w-0">' +
               '<span class="pb-brand-badge"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span></span>' +
               '<div class="flex flex-col min-w-0">' +
                 '<span class="font-headline text-title-sm pb-text truncate">Personal Playbook</span>' +
@@ -297,6 +305,7 @@
     applyTheme: applyTheme,
     toggleTheme: toggleTheme,
     pageHeader: pageHeader,
+    setEmbed: setEmbed,
     sectionHeader: sectionHeader,
     statCard: statCard,
     badge: badge,

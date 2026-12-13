@@ -53,7 +53,7 @@
           progressHtml: '<div class="pb-progress-track"><div id="metric-seven-day-bar" class="pb-progress-fill" style="width: 0%;"></div></div>',
           subtext: '0 / 28 pillar check-ins',
           subId: 'metric-seven-day-sub',
-          footerHtml: '<a href="#/daily-tracker" class="pb-link">Open daily tracker</a>'
+          footerHtml: '<span class="font-body text-body-sm pb-text-muted">Updates as you tick pillars above</span>'
         }) +
         UI.statCard({
           label: 'Active Daily Pillars',
@@ -74,32 +74,6 @@
         }) +
       '</section>' +
 
-      '<section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">' +
-        '<div class="lg:col-span-2 h-full pb-card flex flex-col justify-between gap-gutter-md">' +
-          '<div class="flex flex-col gap-gutter-md">' +
-            UI.sectionHeader({
-              icon: 'view_column',
-              title: 'Four Daily Pillars',
-              subtitle: 'Core commitments practiced daily from Dec 12 to Dec 18.',
-              rightHtml: '<a href="#/my-pillars" class="pb-btn-secondary pb-btn-sm">Edit Pillars</a>'
-            }) +
-            '<div id="dashboard-pillars-list" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md"></div>' +
-          '</div>' +
-        '</div>' +
-
-        '<aside class="h-full pb-card flex flex-col justify-between gap-gutter-md">' +
-          '<div class="flex flex-col gap-gutter-md">' +
-            UI.sectionHeader({
-              icon: 'self_improvement',
-              title: 'Step-Back Routine',
-              rightHtml: UI.badge('Quick Access', 'accent')
-            }) +
-            '<div id="dashboard-pressure-steps" class="flex flex-col gap-gutter-sm"></div>' +
-          '</div>' +
-          '<a href="#/pressure-plan" class="pb-btn-secondary w-full">Customize Pressure Plan</a>' +
-        '</aside>' +
-      '</section>' +
-
       '<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">' +
         '<article class="h-full pb-card flex flex-col justify-between gap-gutter-md">' +
           '<div class="flex flex-col gap-gutter-md">' +
@@ -110,7 +84,6 @@
             }) +
             '<ul id="recent-activity-list" class="flex flex-col gap-gutter-sm"></ul>' +
           '</div>' +
-          '<a href="#/daily-tracker" class="pb-link">Log today’s progress</a>' +
         '</article>' +
 
         '<article class="h-full pb-card flex flex-col justify-between gap-gutter-md">' +
