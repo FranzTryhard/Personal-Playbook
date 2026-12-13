@@ -114,6 +114,8 @@ Personal-Playbook-Web-app/
    - Verified in headless Chromium: Next up card changes with the selected day, dots/ring update live when pillars are ticked (Dashboard listens to the `playbook:saved` event), Saved pill shows on edits, completion marks appear (checked with a stubbed 21/21 result), Submission bar and sorting work, no console errors. Dark mode: new CSS uses `--pb-*` tokens only (not visually checked in a real browser).
    - All new CSS is at the end of `styles.css` and uses `--pb-*` tokens only.
 
+9. **Calm Focus Theme (IN PROGRESS — Dec 13, 2026, branch `feature/calm-focus-theme`, based on `feature/ui-polish`):** visual refresh only. Keeps navy/royal/periwinkle; adds a cool-grey page background (`--pb-surface #f6f8fc`), thinner card borders and softer shadows, calmer badges (neutral badge has no fill), larger headings and stat numbers, a slimmer sidebar with a submission progress summary, and a small tick animation on checkboxes. All overrides are in the last block of `styles.css`; light and dark tokens both updated. No JS data changes.
+
 ---
 
 ## 4. Verification Status

@@ -36,6 +36,10 @@
   function refresh() {
     var result = evaluate();
     if (!result) return;
+    var cnt = document.getElementById('side-progress-count');
+    var bar = document.getElementById('side-progress-bar');
+    if (cnt) cnt.textContent = result.complete + ' / ' + result.total;
+    if (bar) bar.style.width = result.pct + '%';
     var Router = global.PlaybookRouter;
     var byRoute = {};
     var byNav = {};

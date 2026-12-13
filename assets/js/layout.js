@@ -216,7 +216,7 @@
       '<div id="mobile-nav-backdrop" class="hidden fixed inset-0 pb-modal-backdrop z-40 lg:hidden"></div>' +
 
       '<!-- Persistent Left Sidebar -->' +
-      '<aside id="app-sidebar" class="hidden lg:flex fixed lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto inset-y-0 left-0 z-50 w-64 shrink-0 flex-col justify-between p-gutter-md">' +
+      '<aside id="app-sidebar" class="hidden lg:flex fixed lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto inset-y-0 left-0 z-50 w-60 shrink-0 flex-col justify-between p-gutter-md">' +
         '<div class="flex flex-col gap-gutter-lg">' +
           '<div class="flex items-center justify-between px-gutter-xs pt-gutter-xs">' +
             '<a href="#/today" class="flex items-center gap-gutter-sm min-w-0">' +
@@ -239,6 +239,13 @@
             '<span id="theme-toggle-label">' + (currentTheme === 'dark' ? 'Light mode' : 'Dark mode') + '</span>' +
             '<span id="theme-toggle-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (currentTheme === 'dark' ? 'light_mode' : 'dark_mode') + '</span>' +
           '</button>' +
+          '<div class="pb-side-progress" id="side-progress" aria-label="Submission progress">' +
+            '<div class="flex items-center justify-between">' +
+              '<span class="font-label text-label-md pb-text-muted">Submission</span>' +
+              '<span id="side-progress-count" class="font-label text-label-md pb-text tabular-nums">0 / 21</span>' +
+            '</div>' +
+            '<div class="pb-progress-track"><div id="side-progress-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
+          '</div>' +
           '<div class="flex items-center justify-between">' +
             '<span class="font-label text-label-md pb-text-muted">Auto-save</span>' +
             '<span id="save-indicator" class="pb-badge pb-badge-success">Local Ready</span>' +
