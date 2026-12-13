@@ -93,11 +93,40 @@
             '<textarea id="day-notes" rows="3" placeholder="Key wins, energy level, or adjustments for tomorrow..." class="pb-textarea"></textarea>' +
           '</label>' +
         '</div>' +
+      '</section>' +
+
+      '<section class="pb-card flex flex-col gap-gutter-md">' +
+        UI.sectionHeader({
+          icon: 'menu_book',
+          title: 'Reading this week',
+          subtitle: 'Your book and how many chapters you read. This goes into the submission report.'
+        }) +
+        '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">' +
+          '<label class="flex flex-col gap-gutter-xs">' +
+            '<span class="font-label text-label-md pb-text">Book title</span>' +
+            '<input id="reading-book" type="text" class="pb-input">' +
+          '</label>' +
+          '<label class="flex flex-col gap-gutter-xs">' +
+            '<span class="font-label text-label-md pb-text">Chapters read this week</span>' +
+            '<input id="reading-chapters" type="text" inputmode="numeric" placeholder="e.g., 4" class="pb-input">' +
+          '</label>' +
+        '</div>' +
       '</section>'
     );
   }
 
   function mount(root, state) {
+    var rdReading = state.finalSubmission.reportDetails || (state.finalSubmission.reportDetails = {});
+    [['#reading-book', 'bookTitle'], ['#reading-chapters', 'chaptersRead']].forEach(function (pair) {
+      var el = root.querySelector(pair[0]);
+      if (!el) return;
+      el.value = rdReading[pair[1]] || '';
+      el.addEventListener('input', function () {
+        rdReading[pair[1]] = el.value;
+        Store.saveState(state);
+      });
+    });
+
     var selectedDay = state.currentDay >= 1 && state.currentDay <= 7 ? state.currentDay : 1;
 
     var tabsEl = root.querySelector('#day-tabs');

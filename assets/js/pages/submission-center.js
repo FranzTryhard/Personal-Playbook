@@ -22,7 +22,7 @@
   };
 
   // Criteria that are fixed on this page rather than on another page.
-  var LOCAL_TARGET = { c01: 'sc-details', c02: 'sc-details', c03: 'sc-details', c08: 'sc-details', c09: 'sc-details', c11: 'sc-details', c13: 'sc-details', c18: 'sc-details', c20: 'sc-details', c21: 'sc-photos' };
+  var LOCAL_TARGET = { c01: 'sc-details', c02: 'sc-details', c08: 'sc-details', c09: 'sc-details', c11: 'sc-details', c13: 'sc-details' };
 
   function esc(v) { return UI.escapeHtml(v); }
 
@@ -71,43 +71,9 @@
       '<section id="sc-details" class="pb-card flex flex-col gap-gutter-md scroll-mt-6">' +
         UI.sectionHeader({
           icon: 'edit_note',
-          title: 'Report details',
-          subtitle: 'The report needs these few details that are not logged elsewhere. Leave a field empty if you do not have it yet.'
+          title: 'Review starter content',
+          subtitle: 'Everything else is entered on its own page. Fix the items above where they say, then confirm any starting text here.'
         }) +
-        '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">' +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Your name (shown on the report)</span>' +
-            '<input id="sc-name" type="text" autocomplete="name" class="pb-input">' +
-          '</label>' +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Reading: book title</span>' +
-            '<input id="sc-book" type="text" class="pb-input">' +
-          '</label>' +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Reading: chapters read this week</span>' +
-            '<input id="sc-chapters" type="text" inputmode="numeric" placeholder="e.g., 4" class="pb-input">' +
-          '</label>' +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Workspace reset: time spent (minutes)</span>' +
-            '<input id="sc-duration" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g., 25" class="pb-input">' +
-          '</label>' +
-        '</div>' +
-        '<label class="flex flex-col gap-gutter-xs">' +
-          '<span class="font-label text-label-md pb-text">Workspace reset: weekly reminder</span>' +
-          '<textarea id="sc-reminder" rows="3" placeholder="What will you do each week to keep the workspace reset, and when?" class="pb-textarea"></textarea>' +
-        '</label>' +
-        '<div class="pb-highlight-panel flex flex-col gap-gutter-sm">' +
-          '<span class="font-label text-label-md pb-text">Privacy for Team Insight</span>' +
-          '<p class="font-body text-body-sm pb-text-muted">By default the report leaves out your teammate\'s name, role and the conversation topic. Turn these on only if they agreed to it.</p>' +
-          '<label class="flex items-center gap-gutter-sm cursor-pointer">' +
-            '<input id="sc-inc-identity" type="checkbox" class="pb-checkbox">' +
-            '<span class="font-body text-body-sm pb-text">Include my teammate\'s name and role</span>' +
-          '</label>' +
-          '<label class="flex items-center gap-gutter-sm cursor-pointer">' +
-            '<input id="sc-inc-topic" type="checkbox" class="pb-checkbox">' +
-            '<span class="font-body text-body-sm pb-text">Include the conversation topic</span>' +
-          '</label>' +
-        '</div>' +
         '<div class="pb-highlight-panel flex flex-col gap-gutter-sm">' +
           '<span class="font-label text-label-md pb-text">Starter content I have reviewed</span>' +
           '<p class="font-body text-body-sm pb-text-muted">Some parts of the app came with starting text. Until you edit them, they count as incomplete. If the starting text really is yours, tick it here to confirm.</p>' +
@@ -122,13 +88,9 @@
         UI.sectionHeader({
           icon: 'photo_camera',
           title: 'Workspace photos',
-          subtitle: 'Attach your Before and After photos so they appear in the PDF. They are stored only in this browser.'
+          subtitle: 'Attach photos in Workspace Reset. Download each one separately here.'
         }) +
-        '<div id="sc-photo-warning"></div>' +
-        '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">' +
-          '<div id="sc-photo-before" class="pb-subcard flex flex-col gap-gutter-sm"></div>' +
-          '<div id="sc-photo-after" class="pb-subcard flex flex-col gap-gutter-sm"></div>' +
-        '</div>' +
+        '<div id="sc-photo-widget" class="flex flex-col gap-gutter-md"></div>' +
       '</section>' +
 
       '<section class="pb-card flex flex-col gap-gutter-md">' +
@@ -254,14 +216,6 @@
       summary: root.querySelector('#sc-summary'),
       banner: root.querySelector('#sc-banner'),
       criteria: root.querySelector('#sc-criteria'),
-      name: root.querySelector('#sc-name'),
-      book: root.querySelector('#sc-book'),
-      chapters: root.querySelector('#sc-chapters'),
-      duration: root.querySelector('#sc-duration'),
-      reminder: root.querySelector('#sc-reminder'),
-      incIdentity: root.querySelector('#sc-inc-identity'),
-      incTopic: root.querySelector('#sc-inc-topic'),
-      photoWarn: root.querySelector('#sc-photo-warning'),
       draftNote: root.querySelector('#sc-draft-note'),
       dlStatus: root.querySelector('#sc-dl-status'),
       zipBtn: root.querySelector('#sc-dl-zip'),
@@ -283,13 +237,6 @@
     var lastResult = null;
 
     // ---- fill the form from saved details ----
-    els.name.value = rd.studentName || '';
-    els.book.value = rd.bookTitle || '';
-    els.chapters.value = rd.chaptersRead || '';
-    els.duration.value = rd.resetDurationMinutes || '';
-    els.reminder.value = rd.weeklyReminder || '';
-    els.incIdentity.checked = Boolean(rd.includeTeammateIdentity);
-    els.incTopic.checked = Boolean(rd.includeConversationTopic);
     els.videoName.value = rd.videoFileName || fs.videoLinkOrFile || '';
     els.videoTitle.value = fs.videoTitle || '';
     els.videoNotes.value = fs.outlineNotes || '';
@@ -373,45 +320,8 @@
       }
     }
 
-    // ---- photos ----
-    function photoCard(kind) {
-      var label = Sub.photos.LABELS[kind];
-      var p = Sub.photos.get(kind);
-      var inputId = 'sc-file-' + kind;
-      var preview = p
-        ? '<img src="' + esc(p.dataUrl) + '" alt="' + esc(label) + ' workspace photo" class="w-full rounded-sm" style="max-height:220px;object-fit:cover;border:1px solid var(--pb-outline-variant)">' +
-          '<div class="flex flex-col"><span class="font-body text-body-sm pb-text break-all">' + esc(p.name) + '</span>' +
-          '<span class="font-label text-label-sm pb-text-muted tabular-nums">' + p.width + ' x ' + p.height + ' px, ' + Math.max(1, Math.round(p.bytes / 1024)) + ' KB</span></div>'
-        : '<div class="flex flex-col items-center justify-center gap-gutter-xs text-center py-gutter-lg" style="border:1px dashed var(--pb-outline);border-radius:var(--pb-radius-sm)">' +
-          '<span class="material-symbols-outlined text-[28px] pb-text-muted" aria-hidden="true">add_a_photo</span>' +
-          '<span class="font-body text-body-sm pb-text-muted">No ' + label.toLowerCase() + ' photo attached</span></div>';
-      return (
-        '<div class="flex items-center justify-between gap-gutter-sm">' +
-          '<h3 class="font-title text-title-sm pb-text">' + label + ' reset</h3>' +
-          UI.badge(p ? 'Attached' : 'Missing', p ? 'success' : 'error') +
-        '</div>' +
-        preview +
-        '<div class="flex flex-wrap items-center gap-gutter-sm">' +
-          '<label class="pb-btn-secondary pb-btn-sm cursor-pointer">' +
-            '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>' +
-            '<span>' + (p ? 'Replace' : 'Choose photo') + '</span>' +
-            '<input id="' + inputId + '" data-photo-input="' + kind + '" type="file" accept="image/*" class="sr-only">' +
-          '</label>' +
-          (p
-            ? '<button type="button" class="pb-btn-secondary pb-btn-sm" data-photo-dl="' + kind + '">' +
-                '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span><span>Download</span></button>' +
-              '<button type="button" class="pb-btn-secondary pb-btn-sm" data-photo-rm="' + kind + '">Remove</button>'
-            : '') +
-        '</div>'
-      );
-    }
-
-    function renderPhotos() {
-      root.querySelector('#sc-photo-before').innerHTML = photoCard('before');
-      root.querySelector('#sc-photo-after').innerHTML = photoCard('after');
-      els.photoWarn.innerHTML = Sub.photos.isStorageWorking() ? '' :
-        '<div class="pb-highlight-panel"><span class="font-body text-body-sm pb-text-warning">Browser storage is full or blocked, so photos last only until you close this tab. Download them and export your PDF before leaving.</span></div>';
-    }
+    // ---- photos (attached in Workspace Reset; download-only here) ----
+    var photoUi = Sub.photoWidget.mount(root.querySelector('#sc-photo-widget'), { mode: 'download' });
 
     // ---- preview ----
     function photoSrc(kind) {
@@ -428,7 +338,7 @@
 
     // ---- video naming ----
     function suggestVideoName() {
-      var stem = Sub.pdf.safeStem(els.name.value) || 'YourName';
+      var stem = Sub.pdf.safeStem(rd.studentName) || 'YourName';
       return stem + '_Personal-Playbook_Reflection-Video.mp4';
     }
 
@@ -489,27 +399,10 @@
     }
 
     // ---- inputs ----
-    [
-      [els.name, 'studentName'],
-      [els.book, 'bookTitle'],
-      [els.chapters, 'chaptersRead'],
-      [els.duration, 'resetDurationMinutes'],
-      [els.reminder, 'weeklyReminder'],
-      [els.videoName, 'videoFileName']
-    ].forEach(function (pair) {
-      pair[0].addEventListener('input', function () {
-        rd[pair[1]] = pair[0].value;
-        save();
-        refreshSoon();
-      });
-    });
-
-    [[els.incIdentity, 'includeTeammateIdentity'], [els.incTopic, 'includeConversationTopic']].forEach(function (pair) {
-      pair[0].addEventListener('change', function () {
-        rd[pair[1]] = pair[0].checked;
-        save();
-        refresh();
-      });
+    els.videoName.addEventListener('input', function () {
+      rd.videoFileName = els.videoName.value;
+      save();
+      refreshSoon();
     });
 
     els.ready.addEventListener('change', function () {
@@ -564,38 +457,10 @@
         return;
       }
 
-      var dlPhoto = e.target.closest('[data-photo-dl]');
-      if (dlPhoto) { Sub.photos.download(dlPhoto.getAttribute('data-photo-dl')); return; }
-
-      var rmPhoto = e.target.closest('[data-photo-rm]');
-      if (rmPhoto) {
-        Sub.photos.remove(rmPhoto.getAttribute('data-photo-rm'));
-        renderPhotos();
-        refresh();
-        return;
-      }
-
       var dl = e.target.closest('[data-dl]');
       if (dl) { runDownload(dl.getAttribute('data-dl')); return; }
 
       if (e.target.closest('#sc-dl-zip')) { runZip(); }
-    });
-
-    root.addEventListener('change', function (e) {
-      var input = e.target.closest('[data-photo-input]');
-      if (!input) return;
-      var kind = input.getAttribute('data-photo-input');
-      var file = input.files && input.files[0];
-      if (!file) return;
-      Sub.photos.set(kind, file).then(function () {
-        UI.showToast(Sub.photos.LABELS[kind] + ' photo attached.');
-      }, function (err) {
-        UI.showToast(err && err.message ? err.message : 'The photo could not be attached.');
-      }).then(function () {
-        input.value = '';
-        renderPhotos();
-        refresh();
-      });
     });
 
     // ---- downloads ----
@@ -627,7 +492,6 @@
       });
     }
 
-    renderPhotos();
     refresh();
   }
 
