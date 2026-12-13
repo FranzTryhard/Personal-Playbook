@@ -30,7 +30,7 @@
       UI.pageHeader({
         eyebrow: 'Overview',
         title: 'Assignment Overview',
-        subtitle: 'Track your seven-day pillar practice, daily commitments, and final video readiness.',
+        subtitle: 'Track your seven-day pillar practice, daily commitments, and submission readiness.',
         actionsHtml: daySelectHtml
       }) +
 
@@ -53,7 +53,7 @@
           progressHtml: '<div class="pb-progress-track"><div id="metric-seven-day-bar" class="pb-progress-fill" style="width: 0%;"></div></div>',
           subtext: '0 / 28 pillar check-ins',
           subId: 'metric-seven-day-sub',
-          footerHtml: '<a href="#/daily-tracker" class="pb-link">Open daily tracker</a>'
+          footerHtml: '<span class="font-body text-body-sm pb-text-muted">Updates as you tick pillars above</span>'
         }) +
         UI.statCard({
           label: 'Active Daily Pillars',
@@ -74,32 +74,6 @@
         }) +
       '</section>' +
 
-      '<section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">' +
-        '<div class="lg:col-span-2 h-full pb-card flex flex-col justify-between gap-gutter-md">' +
-          '<div class="flex flex-col gap-gutter-md">' +
-            UI.sectionHeader({
-              icon: 'view_column',
-              title: 'Four Daily Pillars',
-              subtitle: 'Core commitments practiced daily from Dec 12 to Dec 18.',
-              rightHtml: '<a href="#/my-pillars" class="pb-btn-secondary pb-btn-sm">Edit Pillars</a>'
-            }) +
-            '<div id="dashboard-pillars-list" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md"></div>' +
-          '</div>' +
-        '</div>' +
-
-        '<aside class="h-full pb-card flex flex-col justify-between gap-gutter-md">' +
-          '<div class="flex flex-col gap-gutter-md">' +
-            UI.sectionHeader({
-              icon: 'self_improvement',
-              title: 'Step-Back Routine',
-              rightHtml: UI.badge('Quick Access', 'accent')
-            }) +
-            '<div id="dashboard-pressure-steps" class="flex flex-col gap-gutter-sm"></div>' +
-          '</div>' +
-          '<a href="#/pressure-plan" class="pb-btn-secondary w-full">Customize Pressure Plan</a>' +
-        '</aside>' +
-      '</section>' +
-
       '<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">' +
         '<article class="h-full pb-card flex flex-col justify-between gap-gutter-md">' +
           '<div class="flex flex-col gap-gutter-md">' +
@@ -110,7 +84,6 @@
             }) +
             '<ul id="recent-activity-list" class="flex flex-col gap-gutter-sm"></ul>' +
           '</div>' +
-          '<a href="#/daily-tracker" class="pb-link">Log today’s progress</a>' +
         '</article>' +
 
         '<article class="h-full pb-card flex flex-col justify-between gap-gutter-md">' +
@@ -130,12 +103,12 @@
             UI.sectionHeader({
               icon: 'fact_check',
               title: 'Submission Readiness',
-              rightHtml: UI.badge('1 / 9', 'accent', 'readiness-count')
+              rightHtml: UI.badge('0 / 21', 'accent', 'readiness-count')
             }) +
-            '<div class="pb-progress-track"><div id="readiness-bar" class="pb-progress-fill" style="width: 11%;"></div></div>' +
+            '<div class="pb-progress-track"><div id="readiness-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
             '<ul id="readiness-summary-list" class="flex flex-col gap-gutter-xs"></ul>' +
           '</div>' +
-          '<a href="#/final-submission" class="pb-btn-primary w-full">Prepare Final Video</a>' +
+          '<a href="#/submission-center" class="pb-btn-primary w-full">Open Submission</a>' +
         '</article>' +
       '</section>'
     );
@@ -272,23 +245,28 @@
       var readinessCount = root.querySelector('#readiness-count');
       var readinessBar = root.querySelector('#readiness-bar');
       var readinessList = root.querySelector('#readiness-summary-list');
-      if (readinessCount && readinessList) {
-        readinessCount.textContent = metrics.readinessDone + ' / ' + metrics.readinessTotal;
-        readinessCount.className = metrics.readinessDone === metrics.readinessTotal
+      var Sub = window.PlaybookSubmission;
+      if (readinessCount && readinessList && Sub && Sub.evaluate) {
+        // One shared score: the same 21-point check the Submission page uses.
+        var result = Sub.evaluate(state, Sub.photos ? Sub.photos.getMeta() : {});
+        readinessCount.textContent = result.complete + ' / ' + result.total;
+        readinessCount.className = result.ready
           ? 'pb-badge pb-badge-success tabular-nums'
           : 'pb-badge pb-badge-accent tabular-nums';
-        if (readinessBar) {
-          var rPct = Math.round((metrics.readinessDone / metrics.readinessTotal) * 100);
-          readinessBar.style.width = rPct + '%';
-        }
-        readinessList.innerHTML = metrics.submissionChecklist.map(function (item) {
-          var icon = item.done ? 'check_box' : 'check_box_outline_blank';
-          var iconColor = item.done ? 'pb-text-success' : 'pb-text-muted';
-          var labelColor = item.done ? 'pb-text' : 'pb-text-muted';
+        if (readinessBar) readinessBar.style.width = result.pct + '%';
+        readinessList.innerHTML = Sub.SECTIONS.map(function (sec) {
+          var info = result.bySection[sec.id];
+          var done = info.complete === info.total;
+          var icon = done ? 'check_box' : 'check_box_outline_blank';
+          var iconColor = done ? 'pb-text-success' : 'pb-text-muted';
+          var labelColor = done ? 'pb-text' : 'pb-text-muted';
           return (
-            '<li class="flex items-center gap-gutter-sm py-0.5">' +
-              '<span class="material-symbols-outlined text-[16px] ' + iconColor + ' shrink-0" aria-hidden="true">' + icon + '</span>' +
-              '<a href="' + UI.escapeHtml(item.href) + '" class="font-body text-body-sm ' + labelColor + ' hover:underline">' + UI.escapeHtml(item.label) + '</a>' +
+            '<li class="flex items-center justify-between gap-gutter-sm py-0.5">' +
+              '<span class="flex items-center gap-gutter-sm min-w-0">' +
+                '<span class="material-symbols-outlined text-[16px] ' + iconColor + ' shrink-0" aria-hidden="true">' + icon + '</span>' +
+                '<a href="#/submission-center" class="font-body text-body-sm ' + labelColor + ' hover:underline">' + UI.escapeHtml(sec.title) + '</a>' +
+              '</span>' +
+              '<span class="font-label text-label-sm pb-text-muted tabular-nums">' + info.complete + ' / ' + info.total + '</span>' +
             '</li>'
           );
         }).join('');

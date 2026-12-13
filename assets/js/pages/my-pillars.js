@@ -28,6 +28,14 @@
         actionsHtml: actionsHtml
       }) +
 
+      '<section class="pb-card flex flex-col gap-gutter-sm">' +
+        '<label class="flex flex-col gap-gutter-xs max-w-md">' +
+          '<span class="font-label text-label-md pb-text">Your name</span>' +
+          '<span class="font-body text-body-sm pb-text-muted">Shown on the submission report and used in the PDF file names.</span>' +
+          '<input id="student-name" type="text" autocomplete="name" class="pb-input">' +
+        '</label>' +
+      '</section>' +
+
       '<section aria-label="Configured daily pillars" id="pillars-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch"></section>' +
 
       '<div id="pillar-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-gutter-md pb-modal-backdrop">' +
@@ -77,6 +85,16 @@
   }
 
   function mount(root, state) {
+    var nameEl = root.querySelector('#student-name');
+    if (nameEl) {
+      var rdName = state.finalSubmission.reportDetails || (state.finalSubmission.reportDetails = {});
+      nameEl.value = rdName.studentName || '';
+      nameEl.addEventListener('input', function () {
+        rdName.studentName = nameEl.value;
+        Store.saveState(state);
+      });
+    }
+
     var grid = root.querySelector('#pillars-grid');
     var modal = root.querySelector('#pillar-modal');
     var form = root.querySelector('#pillar-form');

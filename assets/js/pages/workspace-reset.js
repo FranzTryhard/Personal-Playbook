@@ -14,7 +14,7 @@
       UI.pageHeader({
         eyebrow: 'Environment & Security',
         title: 'Workspace Reset & Device Security',
-        subtitle: 'Capture Before & After workspace photos, clean physical & digital clutter, and verify device security (never enter passwords or sensitive details here).',
+        subtitle: 'Attach Before & After workspace photos, clean physical & digital clutter, and verify device security (never enter passwords or sensitive details here).',
         actionsHtml: UI.badge('0 / 6 done', 'accent', 'ws-progress-badge')
       }) +
 
@@ -34,12 +34,8 @@
           UI.sectionHeader({
             icon: 'photo_camera',
             title: 'Before Reset',
-            rightHtml: UI.badge('Before folder', 'neutral')
+            rightHtml: UI.badge('Notes', 'neutral')
           }) +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-sm pb-text-muted">Optional photo filename / path</span>' +
-            '<input id="ws-before-photo" type="text" placeholder="e.g., 05-Workspace-Photos/Before/desk-before.jpg" class="pb-input pb-input-compact font-mono">' +
-          '</label>' +
           '<textarea id="ws-before" rows="4" placeholder="What distractions, clutter, or bottlenecks existed before?" class="pb-textarea"></textarea>' +
         '</article>' +
 
@@ -47,14 +43,35 @@
           UI.sectionHeader({
             icon: 'verified',
             title: 'After Reset',
-            rightHtml: UI.badge('After folder', 'accent')
+            rightHtml: UI.badge('Notes', 'accent')
           }) +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-sm pb-text-muted">Optional photo filename / path</span>' +
-            '<input id="ws-after-photo" type="text" placeholder="e.g., 05-Workspace-Photos/After/desk-after.jpg" class="pb-input pb-input-compact font-mono">' +
-          '</label>' +
           '<textarea id="ws-after" rows="4" placeholder="How does the reset improve focus and starting friction?" class="pb-textarea"></textarea>' +
         '</article>' +
+      '</section>' +
+
+      '<section class="pb-card flex flex-col gap-gutter-md">' +
+        UI.sectionHeader({
+          icon: 'photo_camera',
+          title: 'Before and after photos',
+          subtitle: 'Attach both photos. They go into your PDF report and are stored only in this browser.'
+        }) +
+        '<div id="ws-photo-widget" class="flex flex-col gap-gutter-md"></div>' +
+      '</section>' +
+
+      '<section class="pb-card flex flex-col gap-gutter-md">' +
+        UI.sectionHeader({
+          icon: 'timer',
+          title: 'Reset details',
+          subtitle: 'The submission report needs how long the reset took and how you will keep it up.'
+        }) +
+        '<label class="flex flex-col gap-gutter-xs max-w-xs">' +
+          '<span class="font-label text-label-md pb-text">Time spent (minutes)</span>' +
+          '<input id="ws-duration" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g., 25" class="pb-input">' +
+        '</label>' +
+        '<label class="flex flex-col gap-gutter-xs">' +
+          '<span class="font-label text-label-md pb-text">Weekly reminder</span>' +
+          '<textarea id="ws-reminder" rows="3" placeholder="What will you do each week to keep the workspace reset, and when?" class="pb-textarea"></textarea>' +
+        '</label>' +
       '</section>'
     );
   }
@@ -65,16 +82,32 @@
     var listEl = root.querySelector('#ws-checklist');
     var beforeEl = root.querySelector('#ws-before');
     var afterEl = root.querySelector('#ws-after');
-    var beforePhotoEl = root.querySelector('#ws-before-photo');
-    var afterPhotoEl = root.querySelector('#ws-after-photo');
     var badgeEl = root.querySelector('#ws-progress-badge');
     var barEl = root.querySelector('#ws-progress-bar');
 
     dateEl.value = ws.resetDate || '2026-12-16';
     beforeEl.value = ws.beforeNotes || '';
     afterEl.value = ws.afterNotes || '';
-    beforePhotoEl.value = ws.beforePhotoName || '';
-    afterPhotoEl.value = ws.afterPhotoName || '';
+
+    // Duration and reminder are stored with the other submission report details.
+    var rd = state.finalSubmission.reportDetails || (state.finalSubmission.reportDetails = {});
+    var durationEl = root.querySelector('#ws-duration');
+    var reminderEl = root.querySelector('#ws-reminder');
+    durationEl.value = rd.resetDurationMinutes || '';
+    reminderEl.value = rd.weeklyReminder || '';
+    durationEl.addEventListener('input', function () {
+      rd.resetDurationMinutes = durationEl.value;
+      Store.saveState(state);
+    });
+    reminderEl.addEventListener('input', function () {
+      rd.weeklyReminder = reminderEl.value;
+      Store.saveState(state);
+    });
+
+    var Sub = window.PlaybookSubmission;
+    if (Sub && Sub.photoWidget) {
+      Sub.photoWidget.mount(root.querySelector('#ws-photo-widget'), { mode: 'manage' });
+    }
 
     function renderChecklist() {
       var doneCount = ws.checklist.filter(function (item) { return item.done; }).length;
@@ -116,9 +149,7 @@
 
     [
       [beforeEl, 'beforeNotes'],
-      [afterEl, 'afterNotes'],
-      [beforePhotoEl, 'beforePhotoName'],
-      [afterPhotoEl, 'afterPhotoName']
+      [afterEl, 'afterNotes']
     ].forEach(function (pair) {
       pair[0].addEventListener('input', function () {
         ws[pair[1]] = pair[0].value;

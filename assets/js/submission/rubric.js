@@ -220,7 +220,7 @@
       }
     },
     {
-      id: 'c03', section: 'daily', href: '#/submission-center',
+      id: 'c03', section: 'daily', href: '#/daily-tracker',
       label: 'Reading book title and chapter count',
       check: function (ctx) {
         var gaps = [];
@@ -424,7 +424,7 @@
 
     // ===== Workspace Reset =====
     {
-      id: 'c18', section: 'workspace', href: '#/submission-center',
+      id: 'c18', section: 'workspace', href: '#/workspace-reset',
       label: 'Workspace reset duration',
       check: function (ctx) {
         var raw = ctx.details.resetDurationMinutes;
@@ -446,14 +446,14 @@
       }
     },
     {
-      id: 'c20', section: 'workspace', href: '#/submission-center',
+      id: 'c20', section: 'workspace', href: '#/workspace-reset',
       label: 'Weekly reminder information',
       check: function (ctx) {
         return ctx.details.weeklyReminder ? complete() : missing(['Weekly reminder details not entered.']);
       }
     },
     {
-      id: 'c21', section: 'workspace', href: '#/submission-center',
+      id: 'c21', section: 'workspace', href: '#/workspace-reset',
       label: 'Before-and-after workspace photos',
       check: function (ctx) {
         var hasB = Boolean(ctx.photos && ctx.photos.before);
@@ -462,8 +462,7 @@
         var gaps = [];
         if (!hasB) gaps.push('Before photo not attached.');
         if (!hasA) gaps.push('After photo not attached.');
-        var saved = Boolean(ctx.state.finalSubmission && ctx.state.finalSubmission.manualChecks && ctx.state.finalSubmission.manualChecks.workspacePhotosSaved);
-        var notices = saved ? ['You ticked "photos saved" on Final Submission, but a photo has to be attached here to appear in the PDF.'] : [];
+        var notices = [];
         return (hasB || hasA) ? partial(gaps, notices) : missing(gaps, notices);
       }
     }

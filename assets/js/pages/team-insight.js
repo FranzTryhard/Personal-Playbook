@@ -75,6 +75,19 @@
             'Reminder: If you have not asked permission yet, do not mention this conversation in your video until permission is given.' +
           '</p>' +
         '</div>' +
+
+        '<div class="pb-highlight-panel flex flex-col gap-gutter-sm">' +
+          '<span class="font-label text-label-md pb-text">What goes into the submission report</span>' +
+          '<p class="font-body text-body-sm pb-text-muted">The report leaves out your teammate\'s name, role and the topic unless you turn these on. Do this only if they agreed.</p>' +
+          '<label class="flex items-center gap-gutter-sm cursor-pointer">' +
+            '<input id="team-inc-identity" type="checkbox" class="pb-checkbox">' +
+            '<span class="font-body text-body-sm pb-text">Include their name and role</span>' +
+          '</label>' +
+          '<label class="flex items-center gap-gutter-sm cursor-pointer">' +
+            '<input id="team-inc-topic" type="checkbox" class="pb-checkbox">' +
+            '<span class="font-body text-body-sm pb-text">Include the conversation topic</span>' +
+          '</label>' +
+        '</div>' +
       '</section>'
     );
   }
@@ -95,6 +108,18 @@
     var permissionNote = root.querySelector('#team-permission-note');
     var permissionBadge = root.querySelector('#team-permission-badge');
     var completedCheck = root.querySelector('#team-completed');
+
+    // Report privacy toggles are stored with the other submission report details.
+    var rd = state.finalSubmission.reportDetails || (state.finalSubmission.reportDetails = {});
+    [['#team-inc-identity', 'includeTeammateIdentity'], ['#team-inc-topic', 'includeConversationTopic']].forEach(function (pair) {
+      var box = root.querySelector(pair[0]);
+      if (!box) return;
+      box.checked = Boolean(rd[pair[1]]);
+      box.addEventListener('change', function () {
+        rd[pair[1]] = box.checked;
+        Store.saveState(state);
+      });
+    });
 
     function updatePermissionState() {
       if (permissionNote) {
