@@ -887,3 +887,55 @@ body {
   font-weight: 400;
   color: var(--pb-on-surface-variant);
 }
+
+
+/* Spacing for pages hosted inside Today / tabbed pages */
+.pb-embed {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pb-tab-panel {
+  margin-top: 24px;
+}
+
+.pb-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin-top: 24px;
+}
+
+.pb-stack-part {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pb-stack-part + .pb-stack-part {
+  padding-top: 32px;
+  border-top: 1px solid var(--pb-outline-variant);
+}
+
+.pb-stack-label {
+  font-family: "Red Hat Text", sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pb-on-surface-variant);
+}
+
+.pb-embed > .pb-page-header {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .pb-embed { gap: 32px; }
+  .pb-stack { gap: 40px; }
+  .pb-stack-part + .pb-stack-part { padding-top: 40px; }
+  .pb-tab-panel { margin-top: 32px; }
+}
