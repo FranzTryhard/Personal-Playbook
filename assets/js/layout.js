@@ -31,34 +31,22 @@
       .replace(/'/g, '&#39;');
   }
 
+  // Dark mode is switched off for now. The app always uses the light theme.
+  // (The dark styles remain in styles.css under html.dark so it can be turned back on.)
   function getTheme() {
-    try {
-      return global.localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
-    } catch (e) {
-      return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    }
+    return 'light';
   }
 
-  function applyTheme(theme) {
-    var next = theme === 'dark' ? 'dark' : 'light';
-    if (next === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+  function applyTheme() {
+    document.documentElement.classList.remove('dark');
     try {
-      global.localStorage.setItem(THEME_KEY, next);
+      global.localStorage.removeItem(THEME_KEY);
     } catch (e) {}
-
-    var iconEl = document.getElementById('theme-toggle-icon');
-    var labelEl = document.getElementById('theme-toggle-label');
-    if (iconEl) iconEl.textContent = next === 'dark' ? 'light_mode' : 'dark_mode';
-    if (labelEl) labelEl.textContent = next === 'dark' ? 'Light mode' : 'Dark mode';
-    return next;
+    return 'light';
   }
 
   function toggleTheme() {
-    return applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+    return 'light';
   }
 
   // Reusable Design System Component Builders
@@ -186,7 +174,6 @@
     if (!mount) return;
     mount.className = 'contents';
 
-    var currentTheme = getTheme();
     var navLinksHtml = NAV_ITEMS.map(function (item) {
       var isActive = item.id === activeId;
       var cls = isActive ? 'pb-nav-link is-active' : 'pb-nav-link';
@@ -235,10 +222,6 @@
           '</nav>' +
         '</div>' +
         '<div class="pt-gutter-md pb-divider-top px-gutter-xs flex flex-col gap-gutter-sm">' +
-          '<button id="sidebar-theme-toggle" type="button" class="pb-btn-secondary pb-btn-sm w-full justify-between">' +
-            '<span id="theme-toggle-label">' + (currentTheme === 'dark' ? 'Light mode' : 'Dark mode') + '</span>' +
-            '<span id="theme-toggle-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (currentTheme === 'dark' ? 'light_mode' : 'dark_mode') + '</span>' +
-          '</button>' +
           '<div class="pb-side-progress" id="side-progress" aria-label="Submission progress">' +
             '<div class="flex items-center justify-between">' +
               '<span class="font-label text-label-md pb-text-muted">Submission</span>' +
@@ -297,12 +280,10 @@
     var closeBtn = document.getElementById('mobile-nav-close');
     var backdrop = document.getElementById('mobile-nav-backdrop');
     var sidebar = document.getElementById('app-sidebar');
-    var themeBtn = document.getElementById('sidebar-theme-toggle');
 
     if (openBtn) openBtn.addEventListener('click', openDrawer);
     if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
     if (backdrop) backdrop.addEventListener('click', closeDrawer);
-    if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && sidebar && !sidebar.classList.contains('hidden') && window.innerWidth < 1024) {

@@ -118,6 +118,8 @@ Personal-Playbook-Web-app/
    - **Icon tones + card visibility (Dec 13):** icons get a per-meaning color through `data-tone` (set by `polish.js` `tintIcons`, mapping in `ICON_TONES`; tone colors are `--pb-tone-*` tokens in both themes). Section/stat icons sit on a tinted tile (`.pb-icon-tile`). Dark cards are lighter than the page with brighter borders and an inner top highlight; row cards use the low surface so they show inside cards.
    - **Dark mode redo (Dec 13):** near-black neutral surfaces (`#07080b` page, `#0f1116` cards, `#161922` inputs), off-white text, one electric-blue accent (`#7b96ff`), tinted success/warning/error containers; all text pairs checked at 6.9:1 or better. Tokens live in the `html.dark` block of `styles.css`.
 
+10. **Dark mode removed (Dec 13, 2026):** the toggle (sidebar) and the Appearance card (Settings) are gone, `UI.getTheme()` always returns `light`, and any saved dark preference is cleared at load. The `html.dark` CSS block is left dormant in `styles.css`; to bring dark mode back, restore the toggle, `getTheme/applyTheme`, and remove the clear in `index.html`.
+
 ---
 
 ## 4. Verification Status
