@@ -18,6 +18,7 @@
     { id: 'team-insight', label: 'Team Insight', icon: 'forum', href: '#/team-insight' },
     { id: 'workspace-reset', label: 'Workspace Reset', icon: 'desk', href: '#/workspace-reset' },
     { id: 'weekly-reflection', label: 'Weekly Reflection', icon: 'edit_note', href: '#/weekly-reflection' },
+    { id: 'submission-center', label: 'Submission Center', icon: 'inventory_2', href: '#/submission-center' },
     { id: 'final-submission', label: 'Final Submission', icon: 'videocam', href: '#/final-submission' },
     { id: 'settings', label: 'Settings / Data Backup', icon: 'settings', href: '#/settings' }
   ];

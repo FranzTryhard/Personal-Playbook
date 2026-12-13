@@ -178,6 +178,26 @@
           workspacePhotosSaved: false,
           videoRecorded: false,
           submissionPackaged: false
+        },
+        // Extra details used only by the Submission Center / PDF export.
+        // All blank by default so nothing is ever pre-filled on the user's behalf.
+        reportDetails: {
+          studentName: '',
+          bookTitle: '',
+          chaptersRead: '',
+          resetDurationMinutes: '',
+          weeklyReminder: '',
+          includeTeammateIdentity: false,
+          includeConversationTopic: false,
+          videoFileName: '',
+          markedReady: false,
+          // The user's own confirmation that starter content is really theirs.
+          confirmedStarter: {
+            pillars: false,
+            habit: false,
+            routine: false,
+            schedule: false
+          }
         }
       },
       activityLog: [
