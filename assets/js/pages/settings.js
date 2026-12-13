@@ -10,38 +10,12 @@
   if (!Store || !UI || !Router) return;
 
   function render() {
-    var currentTheme = UI.getTheme();
-
     return (
       UI.pageHeader({
         eyebrow: 'Preferences & Backup',
         title: 'Settings & Data Backup',
-        subtitle: 'Customize appearance, export your local Personal Playbook data as JSON, restore from backup, or reset to baseline.'
+        subtitle: 'Export your local Personal Playbook data as JSON, restore from backup, or reset to baseline.'
       }) +
-
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
-        UI.sectionHeader({
-          icon: 'palette',
-          title: 'Appearance',
-          subtitle: 'Switch between Light and Dark theme across every view.'
-        }) +
-        '<div class="flex flex-wrap items-center justify-between gap-gutter-md">' +
-          '<div class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-title text-title-sm pb-text">Color theme</span>' +
-            '<span class="font-body text-body-sm pb-text-muted">Saved locally in browser storage.</span>' +
-          '</div>' +
-          '<div class="flex items-center gap-gutter-sm">' +
-            '<button type="button" data-theme-choice="light" class="theme-choice-btn ' + (currentTheme === 'light' ? 'pb-btn-primary' : 'pb-btn-secondary') + '">' +
-              '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>' +
-              '<span>Light</span>' +
-            '</button>' +
-            '<button type="button" data-theme-choice="dark" class="theme-choice-btn ' + (currentTheme === 'dark' ? 'pb-btn-primary' : 'pb-btn-secondary') + '">' +
-              '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>' +
-              '<span>Dark</span>' +
-            '</button>' +
-          '</div>' +
-        '</div>' +
-      '</section>' +
 
       '<section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">' +
         '<article class="h-full pb-card flex flex-col justify-between gap-gutter-md">' +
@@ -97,24 +71,6 @@
     var exportBtn = root.querySelector('#export-json-btn');
     var importInput = root.querySelector('#import-json-input');
     var resetBtn = root.querySelector('#reset-all-btn');
-    var themeBtns = root.querySelectorAll('.theme-choice-btn');
-
-    function syncThemeButtons() {
-      var active = UI.getTheme();
-      themeBtns.forEach(function (btn) {
-        var choice = btn.getAttribute('data-theme-choice');
-        btn.className = 'theme-choice-btn ' + (choice === active ? 'pb-btn-primary' : 'pb-btn-secondary');
-      });
-    }
-
-    themeBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var choice = btn.getAttribute('data-theme-choice');
-        UI.applyTheme(choice);
-        syncThemeButtons();
-        UI.showToast('Theme switched to ' + choice + ' mode.');
-      });
-    });
 
     exportBtn.addEventListener('click', function () {
       var current = Store.loadState();

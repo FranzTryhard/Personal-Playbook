@@ -7,9 +7,8 @@
   <script>
     (function () {
       try {
-        if (window.localStorage.getItem('personal_playbook_theme') === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
+        // Dark mode is off for now: drop any saved dark preference.
+        window.localStorage.removeItem('personal_playbook_theme');
       } catch (e) {}
     })();
   </script>

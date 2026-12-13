@@ -8,6 +8,40 @@
 
   var timer = null;
 
+  // Icon color by meaning. Unlisted icons stay the default blue.
+  var ICON_TONES = {
+    today: 'blue', menu_book: 'blue', view_column: 'blue', dashboard: 'blue', book: 'blue',
+    self_improvement: 'violet', donut_large: 'violet', edit_note: 'violet', psychology: 'violet', auto_awesome: 'violet',
+    task_alt: 'teal', checklist: 'teal', calendar_view_day: 'teal', event_note: 'teal', schedule: 'teal',
+    inventory_2: 'amber', local_fire_department: 'amber', desk: 'amber', celebration: 'amber', warning: 'amber', light_mode: 'amber', dark_mode: 'amber',
+    forum: 'rose', trending_down: 'rose', videocam: 'rose', picture_as_pdf: 'rose', favorite: 'rose',
+    fact_check: 'green', check_circle: 'green', verified: 'green', photo_camera: 'green', image: 'green',
+    settings: 'sky', flag: 'sky', history: 'sky', inbox: 'sky', analytics: 'sky', folder_zip: 'sky', download: 'sky'
+  };
+  var SKIP = /pb-text-(success|warning|error)|pb-nextup-icon/;
+  var tintPending = false;
+
+  function tintIcons() {
+    tintPending = false;
+    Array.prototype.forEach.call(document.querySelectorAll('.material-symbols-outlined'), function (el) {
+      if (el.closest('.pb-btn-primary, .pb-btn-danger')) return;
+      if (SKIP.test(el.className)) return;
+      var tone = ICON_TONES[(el.textContent || '').trim()] || 'blue';
+      if (el.getAttribute('data-tone') !== tone) el.setAttribute('data-tone', tone);
+    });
+  }
+
+  function tintSoon() {
+    if (tintPending) return;
+    tintPending = true;
+    global.requestAnimationFrame(tintIcons);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    tintIcons();
+    new MutationObserver(tintSoon).observe(document.body, { childList: true, subtree: true });
+  });
+
   function evaluate() {
     var Sub = global.PlaybookSubmission;
     if (!Sub || !Sub.evaluate || !global.PlaybookStore) return null;
@@ -36,6 +70,10 @@
   function refresh() {
     var result = evaluate();
     if (!result) return;
+    var cnt = document.getElementById('side-progress-count');
+    var bar = document.getElementById('side-progress-bar');
+    if (cnt) cnt.textContent = result.complete + ' / ' + result.total;
+    if (bar) bar.style.width = result.pct + '%';
     var Router = global.PlaybookRouter;
     var byRoute = {};
     var byNav = {};
@@ -71,5 +109,5 @@
     timer = setTimeout(refresh, 300);
   }
 
-  global.PlaybookPolish = { refresh: refresh, refreshSoon: refreshSoon };
+  global.PlaybookPolish = { refresh: refresh, refreshSoon: refreshSoon, tintIcons: tintIcons };
 })(window);
