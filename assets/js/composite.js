@@ -52,8 +52,10 @@
     function render(state) {
       var head = UI.pageHeader({ eyebrow: cfg.eyebrow, title: cfg.title, subtitle: cfg.subtitle });
       if (cfg.layout === 'stack') {
-        return head + '<div class="flex flex-col gap-gutter-lg">' + parts.map(function (p, i) {
-          return '<section aria-label="' + UI.escapeHtml(p.label) + '"><div data-comp-part="' + i + '"></div></section>';
+        return head + '<div class="pb-stack">' + parts.map(function (p, i) {
+          return '<section class="pb-stack-part" aria-label="' + UI.escapeHtml(p.label) + '">' +
+            '<h2 class="pb-stack-label">' + UI.escapeHtml(p.label) + '</h2>' +
+            '<div class="pb-embed" data-comp-part="' + i + '"></div></section>';
         }).join('') + '</div>';
       }
       var tabs = parts.map(function (p, i) {
@@ -63,7 +65,7 @@
       }).join('');
       return head +
         '<div class="pb-tabs" role="tablist" aria-label="' + UI.escapeHtml(cfg.title) + '">' + tabs + '</div>' +
-        '<div id="comp-panel" role="tabpanel" class="flex flex-col gap-gutter-lg mt-gutter-lg"></div>';
+        '<div id="comp-panel" role="tabpanel" class="pb-embed pb-tab-panel"></div>';
     }
 
     function showTab(root, idx, state) {
