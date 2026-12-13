@@ -34,6 +34,8 @@
         actionsHtml: daySelectHtml
       }) +
 
+      '<section id="next-up" aria-label="Next up"></section>' +
+
       '<section aria-label="Key progress metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">' +
         UI.statCard({
           label: 'Assignment Progress',
@@ -50,7 +52,7 @@
           icon: 'donut_large',
           value: '0%',
           valueId: 'metric-seven-day',
-          progressHtml: '<div class="pb-progress-track"><div id="metric-seven-day-bar" class="pb-progress-fill" style="width: 0%;"></div></div>',
+          progressHtml: '<div id="metric-seven-day-ring" class="pb-ring" style="--pct: 0" aria-hidden="true"></div>',
           subtext: '0 / 28 pillar check-ins',
           subId: 'metric-seven-day-sub',
           footerHtml: '<span class="font-body text-body-sm pb-text-muted">Updates as you tick pillars above</span>'
@@ -69,6 +71,7 @@
           icon: 'local_fire_department',
           value: '0 days',
           valueId: 'metric-streak-value',
+          progressHtml: '<div id="streak-strip" class="pb-strip" aria-label="Pillar completion by day"></div>',
           subtext: 'Target: 7 consecutive days',
           footerHtml: '<span id="metric-streak-caption" class="font-body text-body-sm pb-text-muted">Complete all active pillars on Day 1</span>'
         }) +
@@ -114,8 +117,89 @@
     );
   }
 
+  function dayStatuses(state) {
+    var active = state.pillars.filter(function (p) { return p.active; });
+    var out = [];
+    for (var d = 1; d <= 7; d++) {
+      var log = state.dailyLogs[d] || { completedPillars: [] };
+      var n = active.filter(function (p) { return (log.completedPillars || []).indexOf(p.id) !== -1; }).length;
+      out.push(active.length > 0 && n === active.length ? 'full' : (n > 0 ? 'partial' : 'none'));
+    }
+    return out;
+  }
+
+  // Picks the single most useful thing to do now. Never changes any data.
+  function nextUp(state, result) {
+    var day = state.currentDay;
+    if (day >= 1 && day <= 7) {
+      var active = state.pillars.filter(function (p) { return p.active; });
+      var log = state.dailyLogs[day] || { completedPillars: [] };
+      var done = active.filter(function (p) { return (log.completedPillars || []).indexOf(p.id) !== -1; }).length;
+      if (active.length > 0 && done < active.length) {
+        return {
+          icon: 'check_circle',
+          eyebrow: 'Next up · Day ' + day,
+          title: 'Log today’s pillars',
+          detail: (active.length - done) + ' of ' + active.length + ' pillars are not checked yet.',
+          action: '<button type="button" class="pb-btn-primary" data-scroll-log>Go to daily log</button>'
+        };
+      }
+    }
+    if (result) {
+      var open = result.items.filter(function (it) { return it.status !== 'complete'; });
+      if (open.length === 0) {
+        return {
+          icon: 'celebration',
+          eyebrow: 'All done',
+          title: 'Everything is complete',
+          detail: 'All 21 criteria are complete. Review the preview and download your files.',
+          action: '<a href="#/submission-center" class="pb-btn-primary">Open Submission</a>',
+          done: true
+        };
+      }
+      var it = open[0];
+      var route = String(it.href).replace(/^#\/?/, '');
+      var onThisPage = route === 'daily-tracker' || route === 'dashboard' || route === 'today';
+      return {
+        icon: 'flag',
+        eyebrow: 'Next up · ' + open.length + ' to go',
+        title: it.label,
+        detail: (it.missing && it.missing[0]) || 'This item needs attention.',
+        action: onThisPage
+          ? '<button type="button" class="pb-btn-primary" data-scroll-log>Go to daily log</button>'
+          : '<a href="' + UI.escapeHtml(it.href) + '" class="pb-btn-primary">Open</a>'
+      };
+    }
+    return null;
+  }
+
   function mount(root, state) {
     function updateView() {
+      var nu = root.querySelector('#next-up');
+      var Sub0 = window.PlaybookSubmission;
+      if (nu) {
+        var res0 = Sub0 && Sub0.evaluate ? Sub0.evaluate(state, Sub0.photos ? Sub0.photos.getMeta() : {}) : null;
+        var n = nextUp(state, res0);
+        nu.innerHTML = n
+          ? '<div class="pb-nextup' + (n.done ? ' is-done' : '') + '">' +
+              '<span class="pb-nextup-icon material-symbols-outlined" aria-hidden="true">' + UI.escapeHtml(n.icon) + '</span>' +
+              '<div class="flex flex-col gap-gutter-xs min-w-0">' +
+                '<span class="pb-eyebrow">' + UI.escapeHtml(n.eyebrow) + '</span>' +
+                '<h2 class="font-headline text-headline-md pb-text">' + UI.escapeHtml(n.title) + '</h2>' +
+                '<p class="font-body text-body-md pb-text-muted">' + UI.escapeHtml(n.detail) + '</p>' +
+              '</div>' +
+              '<div class="shrink-0">' + n.action + '</div>' +
+            '</div>'
+          : '';
+      }
+      var strip = root.querySelector('#streak-strip');
+      if (strip) {
+        strip.innerHTML = dayStatuses(state).map(function (st, i) {
+          var cur = state.currentDay === i + 1 ? ' is-current' : '';
+          return '<span class="pb-dot is-' + st + cur + '" title="Day ' + (i + 1) + ': ' + st + '"><span>' + (i + 1) + '</span></span>';
+        }).join('');
+      }
+
       var metrics = Store.getMetrics(state);
       var dayInfo = Store.DAY_SCHEDULE[state.currentDay] || Store.DAY_SCHEDULE[0];
 
@@ -136,7 +220,8 @@
       var sevenDaySubEl = root.querySelector('#metric-seven-day-sub');
       if (sevenDayEl && sevenDaySubEl) {
         sevenDayEl.textContent = metrics.completionPct + '%';
-        if (sevenDayBar) sevenDayBar.style.width = metrics.completionPct + '%';
+        var ringEl = root.querySelector('#metric-seven-day-ring');
+        if (ringEl) ringEl.style.setProperty('--pct', String(metrics.completionPct));
         sevenDaySubEl.textContent = metrics.completedCheckIns + ' / ' + metrics.totalExpectedCheckIns + ' pillar check-ins';
       }
 
@@ -202,11 +287,12 @@
       if (activityList) {
         var entries = (state.activityLog || []).slice(0, 6);
         if (entries.length === 0) {
-          activityList.innerHTML =
-            '<li class="pb-subcard flex items-start gap-gutter-sm">' +
-              '<span class="material-symbols-outlined text-[18px] pb-text-accent mt-0.5" aria-hidden="true">edit_note</span>' +
-              '<span class="font-body text-body-sm pb-text-muted">No activity recorded yet. Start by checking off Day 1 pillars.</span>' +
-            '</li>';
+          activityList.innerHTML = '<li>' + UI.emptyState({
+            icon: 'edit_note',
+            title: 'No activity yet',
+            text: 'Check off your first pillar and it will show up here.',
+            actionHtml: '<button type="button" class="pb-btn-secondary pb-btn-sm" data-scroll-log>Go to daily log</button>'
+          }) + '</li>';
         } else {
           activityList.innerHTML = entries.map(function (entry) {
             return (
@@ -273,6 +359,13 @@
       }
     }
 
+    root.addEventListener('click', function (e) {
+      var go = e.target.closest && e.target.closest('[data-scroll-log]');
+      if (!go) return;
+      var host = document.querySelector('section[aria-label="Daily log"]') || document.getElementById('view-root');
+      host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
     var daySelectEl = root.querySelector('#day-selector');
     if (daySelectEl) {
       daySelectEl.addEventListener('change', function (e) {
@@ -284,12 +377,24 @@
       });
     }
 
+    // Other parts of the Today page save into the same state object; keep the overview in step.
+    savedHandler = function () { updateView(); };
+    document.addEventListener('playbook:saved', savedHandler);
+
     updateView();
+  }
+
+  var savedHandler = null;
+
+  function unmount() {
+    if (savedHandler) document.removeEventListener('playbook:saved', savedHandler);
+    savedHandler = null;
   }
 
   Router.register('dashboard', {
     title: 'Dashboard',
     render: render,
-    mount: mount
+    mount: mount,
+    unmount: unmount
   });
 })();

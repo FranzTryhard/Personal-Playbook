@@ -303,6 +303,7 @@
     } catch (e) {
       // Ignore storage quota / privacy mode errors cleanly
     }
+    if (global.PlaybookUI && global.PlaybookUI.notifySaved) global.PlaybookUI.notifySaved();
     var ind = global.document && global.document.getElementById('save-indicator');
     if (ind) {
       ind.textContent = 'Saved';

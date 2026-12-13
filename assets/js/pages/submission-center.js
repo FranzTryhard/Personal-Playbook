@@ -54,16 +54,20 @@
         actionsHtml: UI.badge('0 / 21 complete', 'accent', 'sc-badge')
       }) +
 
+      '<div class="pb-sticky-progress" aria-label="Submission progress">' +
+        '<div class="flex items-center justify-between gap-gutter-md">' +
+          '<p id="sc-summary" class="font-label text-label-md pb-text tabular-nums"></p>' +
+          '<a id="sc-next" class="pb-link hidden" href="#/submission-center"></a>' +
+        '</div>' +
+        '<div class="pb-progress-track"><div id="sc-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
+      '</div>' +
+
       '<section class="pb-card flex flex-col gap-gutter-md" aria-labelledby="sc-check-title">' +
         UI.sectionHeader({
           icon: 'fact_check',
           title: 'Completeness check',
-          subtitle: 'Updates as you log your week. Open an item to fix it.'
+          subtitle: 'Items that still need work are listed first in each group. Open an item to fix it.'
         }) +
-        '<div class="flex flex-col gap-gutter-sm">' +
-          '<div class="pb-progress-track"><div id="sc-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
-          '<p id="sc-summary" class="font-body text-body-sm pb-text-muted tabular-nums"></p>' +
-        '</div>' +
         '<div id="sc-banner"></div>' +
         '<div id="sc-criteria" class="flex flex-col gap-gutter-lg"></div>' +
       '</section>' +
@@ -263,7 +267,9 @@
     function renderCriteria(result) {
       var html = Sub.SECTIONS.map(function (sec) {
         var info = result.bySection[sec.id];
-        var items = result.items.filter(function (it) { return it.section === sec.id; });
+        var rank = { missing: 0, partial: 1, complete: 2 };
+        var items = result.items.filter(function (it) { return it.section === sec.id; })
+          .sort(function (a, b) { return rank[a.status] - rank[b.status] || a.number - b.number; });
         return (
           '<div class="flex flex-col gap-gutter-sm">' +
             '<div class="flex items-center justify-between gap-gutter-sm">' +
@@ -309,8 +315,8 @@
 
     function renderBanner(result) {
       if (result.ready) {
-        els.banner.innerHTML = '<div class="pb-highlight-panel flex items-center gap-gutter-sm">' +
-          '<span class="material-symbols-outlined text-[18px] pb-text-success" aria-hidden="true">check_circle</span>' +
+        els.banner.innerHTML = '<div class="pb-highlight-panel pb-banner-done flex items-center gap-gutter-sm">' +
+          '<span class="material-symbols-outlined text-[18px] pb-text-success" aria-hidden="true">celebration</span>' +
           '<span class="font-body text-body-sm pb-text">All 21 criteria are complete. Review the preview, then download your files.</span></div>';
       } else {
         var open = result.total - result.complete;
@@ -380,7 +386,18 @@
       els.badge.textContent = result.complete + ' / ' + result.total + ' complete';
       els.badge.className = result.ready ? 'pb-badge pb-badge-success tabular-nums' : 'pb-badge pb-badge-accent tabular-nums';
       els.bar.style.width = result.pct + '%';
-      els.summary.textContent = result.complete + ' complete, ' + result.partial + ' incomplete, ' + result.missing + ' missing.';
+      els.summary.textContent = result.complete + ' of ' + result.total + ' complete · ' + result.partial + ' incomplete · ' + result.missing + ' missing';
+      var nextEl = root.querySelector('#sc-next');
+      if (nextEl) {
+        var firstOpen = result.items.filter(function (it) { return it.status !== 'complete'; })[0];
+        if (firstOpen && firstOpen.href !== '#/submission-center') {
+          nextEl.textContent = 'Next: ' + firstOpen.label;
+          nextEl.setAttribute('href', LOCAL_TARGET[firstOpen.id] ? '#/submission-center' : firstOpen.href);
+          nextEl.classList.remove('hidden');
+        } else {
+          nextEl.classList.add('hidden');
+        }
+      }
       renderBanner(result);
       renderCriteria(result);
       renderDraftNote(result);

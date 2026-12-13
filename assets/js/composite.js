@@ -59,7 +59,7 @@
         }).join('') + '</div>';
       }
       var tabs = parts.map(function (p, i) {
-        return '<button type="button" role="tab" class="pb-tab" id="comp-tab-' + i + '" data-comp-tab="' + i + '"' +
+        return '<button type="button" role="tab" class="pb-tab" id="comp-tab-' + i + '" data-comp-tab="' + i + '" data-comp-route="' + UI.escapeHtml(p.route) + '"' +
           ' aria-selected="' + (i === activeIdx ? 'true' : 'false') + '">' + UI.escapeHtml(p.label) +
           (p.hint ? '<span class="pb-tab-hint">' + UI.escapeHtml(p.hint) + '</span>' : '') + '</button>';
       }).join('');

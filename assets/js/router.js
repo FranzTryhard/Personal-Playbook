@@ -68,6 +68,9 @@
       page.mount(viewRoot, state);
     }
 
+    if (global.PlaybookUI && global.PlaybookUI.markRendered) global.PlaybookUI.markRendered();
+    if (global.PlaybookPolish) global.PlaybookPolish.refresh();
+
     if (global.scrollY > 0) {
       global.scrollTo(0, 0);
     }

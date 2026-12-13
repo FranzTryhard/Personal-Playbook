@@ -89,6 +89,41 @@
     );
   }
 
+  function emptyState(opts) {
+    return (
+      '<div class="pb-empty">' +
+        '<span class="material-symbols-outlined text-[28px] pb-text-accent" aria-hidden="true">' + escapeHtml(opts.icon || 'inbox') + '</span>' +
+        '<p class="font-title text-title-sm pb-text">' + escapeHtml(opts.title) + '</p>' +
+        (opts.text ? '<p class="font-body text-body-sm pb-text-muted">' + escapeHtml(opts.text) + '</p>' : '') +
+        (opts.actionHtml || '') +
+      '</div>'
+    );
+  }
+
+  var savedTimer = null;
+  var lastRenderAt = 0;
+  function markRendered() { lastRenderAt = Date.now(); }
+
+  // Small "Saved" confirmation near the content. Ignored right after a page loads.
+  function notifySaved() {
+    try { document.dispatchEvent(new CustomEvent('playbook:saved')); } catch (e) { /* ignore */ }
+    if (Date.now() - lastRenderAt < 500) return;
+    var pill = document.getElementById('pb-saved-pill');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = 'pb-saved-pill';
+      pill.className = 'pb-saved-pill';
+      pill.setAttribute('role', 'status');
+      pill.setAttribute('aria-live', 'polite');
+      pill.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span><span>Saved</span>';
+      document.body.appendChild(pill);
+    }
+    pill.classList.add('is-visible');
+    if (savedTimer) clearTimeout(savedTimer);
+    savedTimer = setTimeout(function () { pill.classList.remove('is-visible'); }, 1400);
+    if (global.PlaybookPolish) global.PlaybookPolish.refreshSoon();
+  }
+
   function sectionHeader(opts) {
     var icon = opts.icon
       ? '<span class="material-symbols-outlined text-[20px] pb-text-primary shrink-0" aria-hidden="true">' + escapeHtml(opts.icon) + '</span>'
@@ -305,6 +340,9 @@
     applyTheme: applyTheme,
     toggleTheme: toggleTheme,
     pageHeader: pageHeader,
+    emptyState: emptyState,
+    notifySaved: notifySaved,
+    markRendered: markRendered,
     setEmbed: setEmbed,
     sectionHeader: sectionHeader,
     statCard: statCard,

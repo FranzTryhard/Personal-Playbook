@@ -105,6 +105,15 @@ Personal-Playbook-Web-app/
    - **Spacing:** embedded pages sit in `.pb-embed` (gap 24px, 32px from 768px), Today parts in `.pb-stack` with labelled, divided parts; tab panel has its own top margin (see end of `styles.css`).
    - **Rules:** existing page modules are reused, not rewritten; embedded pages use a compact header (`PlaybookUI.embed`); nothing is auto-completed; every phase is smoke-tested in headless Chromium before the next.
 
+8. **UI Polish (DONE — Dec 13, 2026, branch `feature/ui-polish`; desktop only, no mobile work):** display-only changes, no data-shape change, palette unchanged.
+   - P1 Today: "Next up" card (`#next-up` in dashboard.js), ring for seven-day completion, 7-day streak strip.
+   - P2 Feedback: floating "Saved ✓" pill (`UI.notifySaved`, called from `Store.saveState`); completion checks on nav items and tabs (`assets/js/polish.js`, reads the 21-point result).
+   - P3 Submission: sticky progress bar, incomplete items sorted first inside each section.
+   - P4 `UI.emptyState` + typography/card rhythm in `styles.css`.
+   - P5 tab fade, completion banner, dark-mode check.
+   - Verified in headless Chromium: Next up card changes with the selected day, dots/ring update live when pillars are ticked (Dashboard listens to the `playbook:saved` event), Saved pill shows on edits, completion marks appear (checked with a stubbed 21/21 result), Submission bar and sorting work, no console errors. Dark mode: new CSS uses `--pb-*` tokens only (not visually checked in a real browser).
+   - All new CSS is at the end of `styles.css` and uses `--pb-*` tokens only.
+
 ---
 
 ## 4. Verification Status

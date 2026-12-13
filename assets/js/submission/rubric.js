@@ -149,7 +149,7 @@
     return str(a) === str(b);
   }
 
-  var CONFIRM_HINT = ' Tick the confirmation under "Report details" if this is your own.';
+  var CONFIRM_HINT = ' Tick the confirmation under "Review starter content" on the Submission page if this is your own.';
 
   function pillarsUntouched(active) {
     var defaults = Store.DEFAULT_PILLARS;
