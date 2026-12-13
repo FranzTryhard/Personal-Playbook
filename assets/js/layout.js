@@ -126,7 +126,7 @@
 
   function sectionHeader(opts) {
     var icon = opts.icon
-      ? '<span class="material-symbols-outlined text-[20px] pb-text-primary shrink-0" aria-hidden="true">' + escapeHtml(opts.icon) + '</span>'
+      ? '<span class="material-symbols-outlined pb-icon-tile shrink-0" aria-hidden="true">' + escapeHtml(opts.icon) + '</span>'
       : '';
     var subtitle = opts.subtitle
       ? '<p class="font-body text-body-sm pb-text-muted">' + escapeHtml(opts.subtitle) + '</p>'
@@ -156,7 +156,7 @@
       '<article class="h-full pb-card flex flex-col justify-between gap-gutter-md">' +
         '<header class="flex items-center justify-between gap-gutter-sm">' +
           '<span class="font-label text-label-md pb-text-muted">' + escapeHtml(opts.label) + '</span>' +
-          '<span class="material-symbols-outlined text-[18px] pb-text-accent" aria-hidden="true">' + escapeHtml(opts.icon || 'analytics') + '</span>' +
+          '<span class="material-symbols-outlined pb-icon-tile" aria-hidden="true">' + escapeHtml(opts.icon || 'analytics') + '</span>' +
         '</header>' +
         '<div class="flex flex-col gap-gutter-sm">' +
           '<span' + valueIdAttr + ' class="pb-stat-value">' + escapeHtml(opts.value) + '</span>' +

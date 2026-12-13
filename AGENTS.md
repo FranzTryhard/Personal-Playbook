@@ -115,6 +115,7 @@ Personal-Playbook-Web-app/
    - All new CSS is at the end of `styles.css` and uses `--pb-*` tokens only.
 
 9. **Calm Focus Theme (DONE — Dec 13, 2026, branch `feature/calm-focus-theme`, based on `feature/ui-polish`):** visual refresh only. Keeps navy/royal/periwinkle; adds a cool-grey page background (`--pb-surface #f6f8fc`), thinner card borders and softer shadows, calmer badges (neutral badge has no fill), larger headings and stat numbers, a slimmer sidebar with a submission progress summary, and a small tick animation on checkboxes. All overrides are in the last block of `styles.css`; light and dark tokens both updated. No JS data changes.
+   - **Icon tones + card visibility (Dec 13):** icons get a per-meaning color through `data-tone` (set by `polish.js` `tintIcons`, mapping in `ICON_TONES`; tone colors are `--pb-tone-*` tokens in both themes). Section/stat icons sit on a tinted tile (`.pb-icon-tile`). Dark cards are lighter than the page with brighter borders and an inner top highlight; row cards use the low surface so they show inside cards.
    - **Dark mode redo (Dec 13):** near-black neutral surfaces (`#07080b` page, `#0f1116` cards, `#161922` inputs), off-white text, one electric-blue accent (`#7b96ff`), tinted success/warning/error containers; all text pairs checked at 6.9:1 or better. Tokens live in the `html.dark` block of `styles.css`.
 
 ---
