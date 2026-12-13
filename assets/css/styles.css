@@ -939,3 +939,200 @@ body {
   .pb-stack-part + .pb-stack-part { padding-top: 40px; }
   .pb-tab-panel { margin-top: 32px; }
 }
+
+/* ---- UI polish (desktop) ---- */
+
+/* "Next up" card on Today */
+.pb-nextup {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  border-radius: var(--pb-radius);
+  background-color: var(--pb-highlight-bg);
+  border: 1px solid var(--pb-soft-blue);
+  border-left: 4px solid var(--pb-primary);
+}
+
+.pb-nextup > div:nth-child(2) {
+  flex: 1 1 auto;
+}
+
+.pb-nextup.is-done {
+  border-left-color: var(--pb-success);
+}
+
+.pb-nextup-icon {
+  font-size: 28px;
+  color: var(--pb-primary);
+  flex-shrink: 0;
+}
+
+.pb-nextup.is-done .pb-nextup-icon {
+  color: var(--pb-success);
+}
+
+/* Completion ring */
+.pb-ring {
+  --pct: 0;
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  background: conic-gradient(var(--pb-primary) calc(var(--pct) * 1%), var(--pb-surface-container) 0);
+}
+
+.pb-ring::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 9999px;
+  background-color: var(--pb-surface-lowest);
+}
+
+/* 7-day strip */
+.pb-strip {
+  display: flex;
+  gap: 6px;
+}
+
+.pb-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  font-family: "Red Hat Text", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  background-color: var(--pb-surface-low);
+  color: var(--pb-on-surface-variant);
+  border: 1px solid var(--pb-outline-variant);
+}
+
+.pb-dot.is-full {
+  background-color: var(--pb-primary);
+  border-color: var(--pb-primary);
+  color: var(--pb-on-primary);
+}
+
+.pb-dot.is-partial {
+  background-color: var(--pb-highlight-bg);
+  border-color: var(--pb-accent);
+  color: var(--pb-on-surface);
+}
+
+.pb-dot.is-current {
+  box-shadow: 0 0 0 2px var(--pb-surface-lowest), 0 0 0 4px var(--pb-accent);
+}
+
+/* Saved confirmation */
+.pb-saved-pill {
+  position: fixed;
+  top: 16px;
+  right: 24px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background-color: var(--pb-success-container);
+  color: var(--pb-on-success-container);
+  font-family: "Red Hat Text", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: var(--pb-shadow-card);
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+
+.pb-saved-pill.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Completion marks */
+.pb-nav-mark {
+  margin-left: auto;
+  font-size: 18px;
+  color: var(--pb-success);
+}
+
+.pb-tab-mark {
+  font-size: 16px;
+  color: var(--pb-success);
+  align-self: center;
+}
+
+/* Submission sticky progress */
+.pb-sticky-progress {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--pb-radius);
+  background-color: var(--pb-surface-lowest);
+  border: 1px solid var(--pb-outline-variant);
+  box-shadow: var(--pb-shadow-card);
+}
+
+.pb-banner-done {
+  border-color: var(--pb-success);
+}
+
+/* Empty states */
+.pb-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 16px;
+  text-align: center;
+  border-radius: var(--pb-radius-sm);
+  background-color: var(--pb-surface-low);
+  border: 1px dashed var(--pb-outline);
+}
+
+/* Typography and card rhythm */
+body {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.pb-card {
+  padding: 24px 28px;
+}
+
+.pb-card-header {
+  padding-bottom: 16px;
+  margin-bottom: 4px;
+}
+
+.pb-page-header h1 {
+  letter-spacing: -0.01em;
+}
+
+/* Tab content fade */
+.pb-tab-panel > * {
+  animation: pbFadeUp 180ms ease-out both;
+}
+
+@keyframes pbFadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-tab-panel > *,
+  .pb-saved-pill {
+    animation: none;
+    transition: none;
+  }
+}
