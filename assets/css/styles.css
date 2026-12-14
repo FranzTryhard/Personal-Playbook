@@ -1537,3 +1537,12 @@ body {
   align-self: flex-start;
   object-fit: contain;
 }
+
+/* Placeholder text: light enough to read on the dark inputs */
+.pb-input::placeholder,
+.pb-textarea::placeholder,
+input::placeholder,
+textarea::placeholder {
+  color: #cfcfcf;
+  opacity: 1;
+}
