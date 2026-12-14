@@ -76,11 +76,11 @@ globalThis.tailwind.config = {
         'page-margin': '24px',
       },
       fontFamily: {
-        'display': ['"Red Hat Text"', 'sans-serif'],
-        'headline': ['"Red Hat Text"', 'sans-serif'],
-        'title': ['"Red Hat Text"', 'sans-serif'],
-        'body': ['"Lato"', 'sans-serif'],
-        'label': ['"Red Hat Text"', 'sans-serif'],
+        'display': ['"Gotham"', '"Montserrat"', 'sans-serif'],
+        'headline': ['"Gotham"', '"Montserrat"', 'sans-serif'],
+        'title': ['"Gotham"', '"Montserrat"', 'sans-serif'],
+        'body': ['"Gotham"', '"Montserrat"', 'sans-serif'],
+        'label': ['"Gotham"', '"Montserrat"', 'sans-serif'],
         'mono': ['"Source Code Pro"', 'monospace'],
       },
       fontSize: {
