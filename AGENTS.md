@@ -120,6 +120,15 @@ Personal-Playbook-Web-app/
 
 10. **Dark mode removed (Dec 13, 2026):** the toggle (sidebar) and the Appearance card (Settings) are gone, `UI.getTheme()` always returns `light`, and any saved dark preference is cleared at load. The `html.dark` CSS block is left dormant in `styles.css`; to bring dark mode back, restore the toggle, `getTheme/applyTheme`, and remove the clear in `index.html`.
 
+11. **Dark Monochrome Redesign (IN PROGRESS — started Dec 14, 2026, branch `feature/dark-monochrome-redesign`).** Based on the user's Figma inspo (a dark, monochrome settings/habit app). Dark ONLY, no toggle. All current pages and routes are kept. User-chosen scope: sidebar with profile header, settings-style rows, big bold headlines/tiles, monochrome buttons, and a "Daily Tracker" block (day chips Day 1–7, pillar tiles, streak) at the top of Today. Steps, done one at a time with a user check after each:
+   - S1 Colors, surfaces, buttons (tokens in `:root` become the dark palette; blue accent removed; white is the only bright color). **(in progress)**
+   - S2 Sidebar (profile header from `reportDetails.studentName`, grouped menu, Setup at bottom).
+   - S3 Daily Tracker block on Today.
+   - S4 Settings-style rows on form pages.
+   - S5 Big headlines and tiles.
+   - S6 Final polish and checks.
+   - Palette: page `#121212`, sidebar `#171717`, cards `#1b1b1b`, inner rows/inputs `#242424`, borders `#2f2f2f`, text `#f2f2f2`, muted `#a3a3a3`; the old `html.dark` rules were deleted, tokens now live in `:root`. Selected state is a white pill with dark text. Status colors stay as tinted green/amber/red.
+
 ---
 
 ## 4. Verification Status
