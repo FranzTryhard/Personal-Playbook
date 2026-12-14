@@ -70,7 +70,7 @@ body {
   margin: 0;
   background-color: var(--pb-surface);
   color: var(--pb-on-surface);
-  font-family: "Lato", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 14px;
   line-height: 21px;
   letter-spacing: 0;
@@ -149,7 +149,7 @@ body {
 }
 
 .pb-eyebrow {
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
@@ -158,7 +158,7 @@ body {
 }
 
 .pb-stat-value {
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 28px;
   line-height: 34px;
   font-weight: 700;
@@ -261,7 +261,7 @@ body {
 }
 
 .pb-link {
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 13px;
   line-height: 18px;
   font-weight: 500;
@@ -286,7 +286,7 @@ body {
   border: 1px solid var(--pb-outline-variant);
   color: var(--pb-on-surface);
   padding: 8px 12px;
-  font-family: "Lato", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0;
@@ -349,7 +349,7 @@ body {
   min-height: 40px;
   border-radius: var(--pb-radius-sm);
   padding: 8px 16px;
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
@@ -422,7 +422,7 @@ body {
   gap: 4px;
   border-radius: 9999px;
   padding: 4px 10px;
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0;
@@ -480,7 +480,7 @@ body {
   padding: 8px 12px;
   color: var(--pb-on-surface-variant);
   border: 1px solid transparent;
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
@@ -559,7 +559,7 @@ body {
   background-color: var(--pb-highlight-bg);
   border: 1px solid var(--pb-soft-blue);
   color: var(--pb-primary);
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 12px;
   font-weight: 600;
   flex-shrink: 0;
@@ -639,7 +639,7 @@ body {
 }
 
 .pb-report-title h1 {
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 28px;
   line-height: 34px;
   font-weight: 700;
@@ -647,14 +647,14 @@ body {
 }
 
 .pb-report-title p {
-  font-family: "Lato", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 14px;
   margin: 4px 0 0;
   color: var(--pb-soft-blue);
 }
 
 .pb-report-h1 {
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 20px;
   line-height: 28px;
   font-weight: 700;
@@ -664,7 +664,7 @@ body {
 }
 
 .pb-report-h2 {
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 15px;
   line-height: 22px;
   font-weight: 600;
@@ -673,7 +673,7 @@ body {
 }
 
 .pb-report-h3 {
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 13px;
   line-height: 20px;
   font-weight: 600;
@@ -706,7 +706,7 @@ body {
 }
 
 .pb-report-kv dt {
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-weight: 600;
 }
 
@@ -751,7 +751,7 @@ body {
   text-align: left;
   background-color: var(--pb-navy);
   color: #ffffff;
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-weight: 600;
   padding: 6px 8px;
   border: 1px solid var(--pb-outline-variant);
@@ -828,7 +828,7 @@ body {
   flex: none;
   padding: 10px 14px;
   margin-bottom: -1px;
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
@@ -854,7 +854,7 @@ body {
 }
 
 .pb-tab-hint {
-  font-family: "Lato", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 12px;
   font-weight: 400;
   color: var(--pb-on-surface-variant);
@@ -890,7 +890,7 @@ body {
 }
 
 .pb-stack-label {
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
@@ -974,7 +974,7 @@ body {
   width: 26px;
   height: 26px;
   border-radius: 9999px;
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 11px;
   font-weight: 600;
   background-color: var(--pb-surface-low);
@@ -1011,7 +1011,7 @@ body {
   border-radius: 9999px;
   background-color: var(--pb-success-container);
   color: var(--pb-on-success-container);
-  font-family: "Red Hat Text", sans-serif;
+  font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 12px;
   font-weight: 500;
   box-shadow: var(--pb-shadow-card);
@@ -1073,7 +1073,7 @@ body {
 
 /* Typography and card rhythm */
 body {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 22px;
 }
 
@@ -1286,14 +1286,14 @@ body {
   --pb-soft-blue-hover: rgba(255, 255, 255, 0.05);
   --pb-focus-halo: rgba(255, 255, 255, 0.18);
 
-  --pb-surface: #121212;
-  --pb-surface-lowest: #1b1b1b;
-  --pb-surface-low: #242424;
-  --pb-surface-container: #2e2e2e;
+  --pb-surface: #191919;
+  --pb-surface-lowest: #212121;
+  --pb-surface-low: #292929;
+  --pb-surface-container: #333333;
   --pb-on-surface: #f2f2f2;
   --pb-on-surface-variant: #a3a3a3;
   --pb-outline: #5c5c5c;
-  --pb-outline-variant: #2f2f2f;
+  --pb-outline-variant: #2e2e2e;
 
   --pb-primary: #f2f2f2;
   --pb-primary-hover: #ffffff;
@@ -1326,8 +1326,8 @@ body {
 
 #app-sidebar,
 #app-mobile-bar {
-  background-color: #171717;
-  border-color: var(--pb-outline-variant);
+  background-color: #212121;
+  border-color: #2e2e2e;
 }
 
 .pb-card {
@@ -1348,8 +1348,8 @@ body {
 .pb-input,
 .pb-select,
 .pb-textarea {
-  background-color: #1f1f1f;
-  border-color: #343434;
+  background-color: #292929;
+  border-color: #3a3a3a;
 }
 
 .pb-input:hover,
@@ -1366,9 +1366,9 @@ body {
 
 /* Buttons: dark grey with a hairline border */
 .pb-btn-primary {
-  background-color: #2c2c2c;
+  background-color: #2e2e2e;
   color: #f5f5f5;
-  border: 1px solid #424242;
+  border: 1px solid #444444;
   box-shadow: none;
 }
 
@@ -1420,13 +1420,13 @@ body {
 }
 
 .pb-nav-link.is-active {
-  background-color: #2a2a2a;
+  background-color: #2e2e2e;
   color: #ffffff;
   box-shadow: none;
 }
 
 .pb-nav-link:hover {
-  background-color: #222222;
+  background-color: #292929;
 }
 
 .pb-nav-link.is-active .material-symbols-outlined,
@@ -1453,7 +1453,7 @@ body {
 }
 
 .pb-progress-track {
-  background-color: #2a2a2a;
+  background-color: #333333;
 }
 
 .pb-progress-fill {
@@ -1461,7 +1461,7 @@ body {
 }
 
 .pb-ring {
-  background: conic-gradient(#f2f2f2 calc(var(--pb-pct, var(--pct)) * 1%), #2e2e2e 0);
+  background: conic-gradient(#f2f2f2 calc(var(--pb-pct, var(--pct)) * 1%), #3a3a3a 0);
 }
 
 .pb-ring::after {
@@ -1485,8 +1485,8 @@ body {
 }
 
 .pb-nextup {
-  background-color: #1f1f1f;
-  border-color: #343434;
+  background-color: #292929;
+  border-color: #3a3a3a;
   border-left-color: #f2f2f2;
 }
 
@@ -1513,4 +1513,27 @@ body {
 
 ::selection {
   background: rgba(255, 255, 255, 0.25);
+}
+
+/* Playbook logo */
+.pb-brand-logo {
+  display: block;
+  flex-shrink: 0;
+  width: auto;
+  height: 26px;
+}
+
+/* Sidebar brand: logo on top, full-width wordmark underneath */
+.pb-brand-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.pb-brand-logo-lg {
+  height: 34px;
+  align-self: flex-start;
+  object-fit: contain;
 }

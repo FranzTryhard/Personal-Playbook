@@ -127,7 +127,8 @@ Personal-Playbook-Web-app/
    - S4 Settings-style rows on form pages.
    - S5 Big headlines and tiles.
    - S6 Final polish and checks.
-   - Palette: page `#121212`, sidebar `#171717`, cards `#1b1b1b`, inner rows/inputs `#242424`, borders `#2f2f2f`, text `#f2f2f2`, muted `#a3a3a3`; the old `html.dark` rules were deleted, tokens now live in `:root`. Selected state is a white pill with dark text. Status colors stay as tinted green/amber/red.
+   - **Revised by user (Dec 14):** sidebar `#212121`, main area `#191919`; cards `#212121` with `#2e2e2e` borders, rows/inputs `#292929`. Font: Gotham requested but it is paid, so the stack is `"Gotham", "Montserrat", sans-serif` (Montserrat loaded from Google Fonts; real Gotham is used only if installed on the machine or added later as @font-face under `assets/fonts/`). PDF font is unchanged. New Playbook logo (user's white "PB" monogram) lives in `assets/img/logo.png` (transparent, white) and `assets/img/favicon.png`; used in the sidebar, mobile bar and as the tab icon (`.pb-brand-logo`). User asked NOT to commit until they approve.
+   - Original palette: page `#121212`, sidebar `#171717`, cards `#1b1b1b`, inner rows/inputs `#242424`, borders `#2f2f2f`, text `#f2f2f2`, muted `#a3a3a3`; the old `html.dark` rules were deleted, tokens now live in `:root`. Selected state is a white pill with dark text. Status colors stay as tinted green/amber/red.
 
 ---
 

@@ -191,7 +191,7 @@
       '<!-- Mobile Top Bar -->' +
       '<header id="app-mobile-bar" class="lg:hidden flex items-center justify-between px-gutter-md py-gutter-sm sticky top-0 z-30">' +
         '<a href="#/today" class="flex items-center gap-gutter-sm">' +
-          '<span class="pb-brand-badge"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span></span>' +
+          '<img src="assets/img/logo.png" alt="" class="pb-brand-logo">' +
           '<span class="font-headline text-title-sm pb-text">Personal Playbook</span>' +
         '</a>' +
         '<button id="mobile-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar" class="pb-btn-secondary pb-btn-sm">' +
@@ -205,11 +205,11 @@
       '<!-- Persistent Left Sidebar -->' +
       '<aside id="app-sidebar" class="hidden lg:flex fixed lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto inset-y-0 left-0 z-50 w-60 shrink-0 flex-col justify-between p-gutter-md">' +
         '<div class="flex flex-col gap-gutter-lg">' +
-          '<div class="flex items-center justify-between px-gutter-xs pt-gutter-xs">' +
-            '<a href="#/today" class="flex items-center gap-gutter-sm min-w-0">' +
-              '<span class="pb-brand-badge"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span></span>' +
-              '<div class="flex flex-col min-w-0">' +
-                '<span class="font-headline text-title-sm pb-text truncate">Personal Playbook</span>' +
+          '<div class="flex items-start justify-between px-gutter-xs pt-gutter-xs">' +
+            '<a href="#/today" class="pb-brand-stack">' +
+              '<img src="assets/img/logo.png" alt="" class="pb-brand-logo pb-brand-logo-lg">' +
+              '<div class="flex flex-col gap-gutter-xs">' +
+                '<span class="font-headline text-title-sm pb-text">Personal Playbook</span>' +
                 '<span class="font-body text-label-sm pb-text-muted">Dec 11 – Dec 19, 2026</span>' +
               '</div>' +
             '</a>' +
