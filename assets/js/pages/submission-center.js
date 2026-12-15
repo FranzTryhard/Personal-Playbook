@@ -26,6 +26,17 @@
 
   function esc(v) { return UI.escapeHtml(v); }
 
+  // The page is split into tabs so each view stays short. All panels are rendered at once
+  // (only hidden), so the existing element lookups and saving logic work unchanged.
+  var TABS = [
+    { id: 'check', label: 'Checklist' },
+    { id: 'details', label: 'Report details' },
+    { id: 'video', label: 'Video' },
+    { id: 'export', label: 'Export' }
+  ];
+  var targetTab = { 'sc-details': 'details', 'sc-photos': 'details', 'sc-video': 'video' };
+  var lastTab = 'check';
+
   function render() {
     var sectionButtons = Sub.report.SECTION_KEYS.map(function (s) {
       return (
@@ -50,7 +61,7 @@
       UI.pageHeader({
         eyebrow: 'Submission · Day 8',
         title: 'Submission',
-        subtitle: 'Check all 21 criteria, fill in what is missing, preview the report, and download the files you will upload. Nothing here is filled in for you.',
+        subtitle: 'Check the 21 criteria, fill in what is missing, then download your files.',
         actionsHtml: UI.badge('0 / 21 complete', 'accent', 'sc-badge')
       }) +
 
@@ -62,25 +73,34 @@
         '<div class="pb-progress-track"><div id="sc-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
       '</div>' +
 
+      '<div class="pb-tabs" role="tablist" aria-label="Submission sections">' +
+        TABS.map(function (t, i) {
+          return '<button type="button" role="tab" class="pb-tab" data-sc-tab="' + t.id + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' + esc(t.label) + '</button>';
+        }).join('') +
+      '</div>' +
+
+      '<div data-sc-panel="check" class="flex flex-col gap-gutter-lg">' +
       '<section class="pb-card flex flex-col gap-gutter-md" aria-labelledby="sc-check-title">' +
         UI.sectionHeader({
           icon: 'fact_check',
           title: 'Completeness check',
-          subtitle: 'Items that still need work are listed first in each group. Open an item to fix it.'
+          subtitle: 'Unfinished items come first.'
         }) +
         '<div id="sc-banner"></div>' +
-        '<div id="sc-criteria" class="flex flex-col gap-gutter-lg"></div>' +
+        '<div id="sc-criteria" class="flex flex-col gap-gutter-sm"></div>' +
       '</section>' +
+      '</div>' +
+
+      '<div data-sc-panel="details" class="flex flex-col gap-gutter-lg" hidden>' +
 
       '<section id="sc-details" class="pb-card flex flex-col gap-gutter-md scroll-mt-6">' +
         UI.sectionHeader({
           icon: 'edit_note',
-          title: 'Review starter content',
-          subtitle: 'Everything else is entered on its own page. Fix the items above where they say, then confirm any starting text here.'
+          title: 'Confirm starter text',
+          subtitle: 'Starting text counts as incomplete until you edit it or confirm it here.'
         }) +
         '<div class="pb-highlight-panel flex flex-col gap-gutter-sm">' +
-          '<span class="font-label text-label-md pb-text">Starter content I have reviewed</span>' +
-          '<p class="font-body text-body-sm pb-text-muted">Some parts of the app came with starting text. Until you edit them, they count as incomplete. If the starting text really is yours, tick it here to confirm.</p>' +
+          '<span class="font-label text-label-md pb-text">Starter text that is mine</span>' +
           '<label class="flex items-center gap-gutter-sm cursor-pointer"><input id="sc-conf-pillars" type="checkbox" class="pb-checkbox"><span class="font-body text-body-sm pb-text">My four pillars, goals and reasons are my own</span></label>' +
           '<label class="flex items-center gap-gutter-sm cursor-pointer"><input id="sc-conf-habit" type="checkbox" class="pb-checkbox"><span class="font-body text-body-sm pb-text">My habit to eliminate and replacement habit are my own</span></label>' +
           '<label class="flex items-center gap-gutter-sm cursor-pointer"><input id="sc-conf-routine" type="checkbox" class="pb-checkbox"><span class="font-body text-body-sm pb-text">My step-back routine is my own</span></label>' +
@@ -92,54 +112,19 @@
         UI.sectionHeader({
           icon: 'photo_camera',
           title: 'Workspace photos',
-          subtitle: 'Attach photos in Workspace Reset. Download each one separately here.'
+          subtitle: 'Attach them in Workspace Reset.'
         }) +
         '<div id="sc-photo-widget" class="flex flex-col gap-gutter-md"></div>' +
       '</section>' +
+      '</div>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
-        UI.sectionHeader({
-          icon: 'download',
-          title: 'Download files',
-          subtitle: 'PDFs open in any viewer. The first download loads the PDF tools, so you need an internet connection.'
-        }) +
-        '<div id="sc-draft-note"></div>' +
-        '<div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-start">' +
-          '<div class="flex flex-col gap-gutter-sm">' +
-            '<span class="font-label text-label-md pb-text">Complete written report</span>' +
-            '<button type="button" id="sc-dl-full" class="pb-btn-primary w-full" data-dl="full">' +
-              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>' +
-              '<span>Download complete report (PDF)</span>' +
-            '</button>' +
-            '<button type="button" id="sc-dl-zip" class="pb-btn-secondary w-full">' +
-              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_zip</span>' +
-              '<span>Download everything as one ZIP</span>' +
-            '</button>' +
-            '<p class="font-body text-body-sm pb-text-muted">The ZIP holds the complete report, the four section PDFs, and your workspace photos.</p>' +
-          '</div>' +
-          '<div class="flex flex-col gap-gutter-sm">' +
-            '<span class="font-label text-label-md pb-text">Individual sections</span>' +
-            sectionButtons +
-          '</div>' +
-        '</div>' +
-        '<p id="sc-dl-status" class="font-body text-body-sm pb-text-muted" role="status" aria-live="polite"></p>' +
-      '</section>' +
-
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
-        UI.sectionHeader({
-          icon: 'visibility',
-          title: 'Preview',
-          subtitle: 'This is the text that goes into the PDF.',
-          rightHtml: '<select id="sc-preview-select" aria-label="Preview section" class="pb-select pb-input-compact w-auto">' + previewOptions + '</select>'
-        }) +
-        '<div id="sc-preview" class="pb-report"></div>' +
-      '</section>' +
+      '<div data-sc-panel="video" class="flex flex-col gap-gutter-lg" hidden>' +
 
       '<section id="sc-video" class="pb-card flex flex-col gap-gutter-md scroll-mt-6">' +
         UI.sectionHeader({
           icon: 'videocam',
           title: 'Final reflection video',
-          subtitle: 'Plan the 5 to 7 minute video, then name the file before you upload it.',
+          subtitle: 'Plan the video, then name the file.',
           rightHtml: UI.badge('5-7 min target', 'accent')
         }) +
         '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-start">' +
@@ -160,7 +145,7 @@
             '<p id="sc-video-warn" class="font-body text-body-sm pb-text-warning"></p>' +
             '<label class="flex flex-col gap-gutter-xs">' +
               '<span class="font-label text-label-md pb-text">Talking points and script notes</span>' +
-              '<textarea id="sc-video-notes" rows="5" placeholder="Draft key talking points or numbers to mention on camera..." class="pb-textarea"></textarea>' +
+              '<textarea id="sc-video-notes" rows="5" placeholder="Key points to mention..." class="pb-textarea"></textarea>' +
             '</label>' +
             '<label class="pb-row-card flex items-center gap-gutter-sm cursor-pointer">' +
               '<input id="sc-video-recorded" type="checkbox" class="pb-checkbox">' +
@@ -171,9 +156,9 @@
             '<div class="pb-subcard flex flex-col gap-gutter-sm">' +
               '<span class="font-label text-label-md pb-text">Naming instructions</span>' +
               '<ul class="font-body text-body-sm pb-text-muted list-disc pl-5 space-y-1">' +
-                '<li>Use letters, numbers, hyphens and underscores only. No spaces.</li>' +
-                '<li>Include your name, so the file can be matched to you.</li>' +
-                '<li>Use the format the course submission page asks for. The pattern here is only a suggestion.</li>' +
+                '<li>Letters, numbers, hyphens, underscores. No spaces.</li>' +
+                '<li>Include your name.</li>' +
+                '<li>Follow the course format if it differs.</li>' +
               '</ul>' +
               '<span class="font-label text-label-sm pb-text-muted">Suggested pattern</span>' +
               '<code id="sc-video-suggest" class="font-mono text-mono-md pb-text break-all"></code>' +
@@ -193,18 +178,60 @@
         '</div>' +
       '</section>' +
 
+      '</div>' +
+
+      '<div data-sc-panel="export" class="flex flex-col gap-gutter-lg" hidden>' +
+      '<section class="pb-card flex flex-col gap-gutter-md">' +
+        UI.sectionHeader({
+          icon: 'download',
+          title: 'Download files',
+          subtitle: 'The first download needs an internet connection.'
+        }) +
+        '<div id="sc-draft-note"></div>' +
+        '<div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-start">' +
+          '<div class="flex flex-col gap-gutter-sm">' +
+            '<span class="font-label text-label-md pb-text">Complete written report</span>' +
+            '<button type="button" id="sc-dl-full" class="pb-btn-primary w-full" data-dl="full">' +
+              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>' +
+              '<span>Download complete report (PDF)</span>' +
+            '</button>' +
+            '<button type="button" id="sc-dl-zip" class="pb-btn-secondary w-full">' +
+              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_zip</span>' +
+              '<span>Download everything as one ZIP</span>' +
+            '</button>' +
+            '<p class="font-body text-body-sm pb-text-muted">ZIP: report, section PDFs and photos.</p>' +
+          '</div>' +
+          '<div class="flex flex-col gap-gutter-sm">' +
+            '<span class="font-label text-label-md pb-text">Individual sections</span>' +
+            sectionButtons +
+          '</div>' +
+        '</div>' +
+        '<p id="sc-dl-status" class="font-body text-body-sm pb-text-muted" role="status" aria-live="polite"></p>' +
+      '</section>' +
+
+      '<section class="pb-card flex flex-col gap-gutter-md">' +
+        UI.sectionHeader({
+          icon: 'visibility',
+          title: 'Preview',
+          subtitle: 'The text that goes into the PDF.',
+          rightHtml: '<select id="sc-preview-select" aria-label="Preview section" class="pb-select pb-input-compact w-auto">' + previewOptions + '</select>'
+        }) +
+        '<div id="sc-preview" class="pb-report"></div>' +
+      '</section>' +
+
       '<section class="pb-card flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'verified',
           title: 'Ready to submit',
-          subtitle: 'You can only mark the submission ready when all 21 criteria are complete.'
+          subtitle: 'Available when all 21 criteria are complete.'
         }) +
         '<label id="sc-ready-row" class="pb-row-card flex items-center gap-gutter-sm cursor-pointer">' +
           '<input id="sc-ready" type="checkbox" class="pb-checkbox">' +
-          '<span class="font-body text-body-sm pb-text">I have reviewed the report and my files are ready to upload.</span>' +
+          '<span class="font-body text-body-sm pb-text">I reviewed the report. My files are ready.</span>' +
         '</label>' +
         '<p id="sc-ready-note" class="font-body text-body-sm pb-text-muted"></p>' +
-      '</section>'
+      '</section>' +
+      '</div>'
     );
   }
 
@@ -264,22 +291,28 @@
     function save() { Store.saveState(state); }
 
     // ---- completeness list ----
+    var critOpen = {}; // open state per criterion
+    var groupOpen = {}; // remembered open/closed state per group, so re-renders do not reset it
     function renderCriteria(result) {
       var html = Sub.SECTIONS.map(function (sec) {
         var info = result.bySection[sec.id];
         var rank = { missing: 0, partial: 1, complete: 2 };
         var items = result.items.filter(function (it) { return it.section === sec.id; })
           .sort(function (a, b) { return rank[a.status] - rank[b.status] || a.number - b.number; });
+        if (!(sec.id in groupOpen)) groupOpen[sec.id] = info.complete < info.total;
         return (
-          '<div class="flex flex-col gap-gutter-sm">' +
-            '<div class="flex items-center justify-between gap-gutter-sm">' +
-              '<div class="flex items-center gap-gutter-sm min-w-0">' +
+          '<details class="pb-group" data-group="' + esc(sec.id) + '"' + (groupOpen[sec.id] ? ' open' : '') + '>' +
+            '<summary class="pb-group-summary">' +
+              '<span class="flex items-center gap-gutter-sm min-w-0">' +
                 '<span class="material-symbols-outlined text-[18px] pb-text-primary" aria-hidden="true">' + esc(sec.icon) + '</span>' +
                 '<h3 class="font-title text-title-sm pb-text">' + esc(sec.title) + '</h3>' +
-              '</div>' +
-              '<span class="font-label text-label-md pb-text-muted tabular-nums">' + info.complete + ' / ' + info.total + '</span>' +
-            '</div>' +
-            '<ul class="flex flex-col gap-gutter-sm">' +
+              '</span>' +
+              '<span class="flex items-center gap-gutter-sm">' +
+                UI.badge(info.complete + ' / ' + info.total, info.complete === info.total ? 'success' : 'neutral') +
+                '<span class="material-symbols-outlined text-[18px] pb-text-muted pb-group-chev" aria-hidden="true">expand_more</span>' +
+              '</span>' +
+            '</summary>' +
+            '<ul class="flex flex-col gap-gutter-sm pb-group-body">' +
               items.map(function (it) {
                 var b = STATUS_BADGE[it.status];
                 var local = LOCAL_TARGET[it.id];
@@ -293,21 +326,29 @@
                 }).join('') + it.notices.map(function (n) {
                   return '<li class="font-body text-body-sm pb-text-warning">Check: ' + esc(n) + '</li>';
                 }).join('');
-                return (
-                  '<li class="pb-row-card flex flex-col gap-gutter-xs">' +
-                    '<div class="flex items-start justify-between gap-gutter-sm">' +
-                      '<div class="flex items-start gap-gutter-sm min-w-0">' +
-                        '<span class="font-label text-label-md pb-text-muted tabular-nums w-6 shrink-0 pt-px">' + it.number + '.</span>' +
-                        '<span class="font-body text-body-md pb-text">' + esc(it.label) + '</span>' +
-                      '</div>' +
-                      '<div class="flex items-center gap-gutter-sm shrink-0">' + UI.badge(b.text, b.variant) + link + '</div>' +
+                var head =
+                  '<div class="flex items-start justify-between gap-gutter-sm">' +
+                    '<div class="flex items-start gap-gutter-sm min-w-0">' +
+                      '<span class="font-label text-label-md pb-text-muted tabular-nums w-6 shrink-0 pt-px">' + it.number + '.</span>' +
+                      '<span class="font-body text-body-md pb-text">' + esc(it.label) + '</span>' +
                     '</div>' +
-                    (details ? '<ul class="pl-8 list-disc ml-4 flex flex-col gap-gutter-xs">' + details + '</ul>' : '') +
+                    '<div class="flex items-center gap-gutter-sm shrink-0">' + UI.badge(b.text, b.variant) + link +
+                      (details ? '<span class="material-symbols-outlined text-[18px] pb-text-muted pb-group-chev" aria-hidden="true">expand_more</span>' : '') +
+                    '</div>' +
+                  '</div>';
+                if (!details) return '<li class="pb-row-card">' + head + '</li>';
+                // What is missing sits behind the row, so the list stays short. Open state is remembered.
+                return (
+                  '<li class="pb-row-card pb-crit-li">' +
+                    '<details class="pb-crit" data-crit="' + esc(it.id) + '"' + (critOpen[it.id] ? ' open' : '') + '>' +
+                      '<summary class="pb-crit-summary">' + head + '</summary>' +
+                      '<ul class="pl-8 list-disc ml-4 flex flex-col gap-gutter-xs pb-crit-body">' + details + '</ul>' +
+                    '</details>' +
                   '</li>'
                 );
               }).join('') +
             '</ul>' +
-          '</div>'
+          '</details>'
         );
       }).join('');
       els.criteria.innerHTML = html;
@@ -317,12 +358,12 @@
       if (result.ready) {
         els.banner.innerHTML = '<div class="pb-highlight-panel pb-banner-done flex items-center gap-gutter-sm">' +
           '<span class="material-symbols-outlined text-[18px] pb-text-success" aria-hidden="true">celebration</span>' +
-          '<span class="font-body text-body-sm pb-text">All 21 criteria are complete. Review the preview, then download your files.</span></div>';
+          '<span class="font-body text-body-sm pb-text">All 21 complete. Review, then download.</span></div>';
       } else {
         var open = result.total - result.complete;
         els.banner.innerHTML = '<div class="pb-highlight-panel flex items-center gap-gutter-sm">' +
           '<span class="material-symbols-outlined text-[18px] pb-text-warning" aria-hidden="true">warning</span>' +
-          '<span class="font-body text-body-sm pb-text">' + open + ' criteria still need information. Downloads work now but are marked as drafts until everything is complete.</span></div>';
+          '<span class="font-body text-body-sm pb-text">' + open + ' still need information. Downloads are marked as drafts.</span></div>';
       }
     }
 
@@ -393,6 +434,8 @@
         if (firstOpen && firstOpen.href !== '#/submission-center') {
           nextEl.textContent = 'Next: ' + firstOpen.label;
           nextEl.setAttribute('href', LOCAL_TARGET[firstOpen.id] ? '#/submission-center' : firstOpen.href);
+          if (LOCAL_TARGET[firstOpen.id]) nextEl.setAttribute('data-scroll', LOCAL_TARGET[firstOpen.id]);
+          else nextEl.removeAttribute('data-scroll');
           nextEl.classList.remove('hidden');
         } else {
           nextEl.classList.add('hidden');
@@ -462,10 +505,33 @@
     });
 
     // ---- clicks (delegated) ----
+    function showTab(id) {
+      lastTab = id;
+      Array.prototype.forEach.call(root.querySelectorAll('[data-sc-panel]'), function (p) {
+        p.hidden = p.getAttribute('data-sc-panel') !== id;
+      });
+      Array.prototype.forEach.call(root.querySelectorAll('[data-sc-tab]'), function (b) {
+        b.setAttribute('aria-selected', String(b.getAttribute('data-sc-tab') === id));
+      });
+    }
+    showTab(lastTab);
+    root.__scShowTab = showTab;
+
+    root.addEventListener('toggle', function (e) {
+      var d = e.target;
+      if (d && d.matches && d.matches('details[data-group]')) groupOpen[d.getAttribute('data-group')] = d.open;
+      else if (d && d.matches && d.matches('details[data-crit]')) critOpen[d.getAttribute('data-crit')] = d.open;
+    }, true);
+
     root.addEventListener('click', function (e) {
+      var tabBtn = e.target.closest('[data-sc-tab]');
+      if (tabBtn) { showTab(tabBtn.getAttribute('data-sc-tab')); return; }
+
       var scrollBtn = e.target.closest('[data-scroll]');
       if (scrollBtn) {
-        var target = root.querySelector('#' + scrollBtn.getAttribute('data-scroll'));
+        var targetId = scrollBtn.getAttribute('data-scroll');
+        if (targetTab[targetId]) showTab(targetTab[targetId]);
+        var target = root.querySelector('#' + targetId);
         if (target) {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           var firstInput = target.querySelector('input, textarea');
@@ -513,6 +579,7 @@
   }
 
   function unmount() {
+    lastTab = 'check';
     timers.forEach(function (t) { clearTimeout(t); });
     timers = [];
   }
@@ -532,9 +599,8 @@
     nav: definition.nav,
     render: render,
     mount: function (root, state) {
+      lastTab = 'video';
       mount(root, state);
-      var card = root.querySelector('#sc-video');
-      if (card && card.scrollIntoView) setTimeout(function () { card.scrollIntoView({ block: 'start' }); }, 50);
     },
     unmount: unmount
   });

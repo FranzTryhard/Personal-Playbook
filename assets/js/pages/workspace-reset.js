@@ -14,7 +14,7 @@
       UI.pageHeader({
         eyebrow: 'Environment & Security',
         title: 'Workspace Reset & Device Security',
-        subtitle: 'Attach Before & After workspace photos, clean physical & digital clutter, and verify device security (never enter passwords or sensitive details here).',
+        subtitle: 'Before and after photos, clutter cleanup, device security. Never enter passwords here.',
         actionsHtml: UI.badge('0 / 6 done', 'accent', 'ws-progress-badge')
       }) +
 
@@ -22,7 +22,7 @@
         UI.sectionHeader({
           icon: 'desk',
           title: 'Physical & Security Checklist',
-          subtitle: 'Complete all 6 items from Sheet 7 of Personal_Playbook_Tracker.xlsx.',
+          subtitle: 'All 6 items from Sheet 7 of the tracker.',
           rightHtml: '<input id="ws-date" type="date" class="pb-input pb-input-compact w-auto">'
         }) +
         '<div class="pb-progress-track"><div id="ws-progress-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
@@ -53,7 +53,7 @@
         UI.sectionHeader({
           icon: 'photo_camera',
           title: 'Before and after photos',
-          subtitle: 'Attach both photos. They go into your PDF report and are stored only in this browser.'
+          subtitle: 'Both photos go into your PDF. Stored only in this browser.'
         }) +
         '<div id="ws-photo-widget" class="flex flex-col gap-gutter-md"></div>' +
       '</section>' +
@@ -62,7 +62,7 @@
         UI.sectionHeader({
           icon: 'timer',
           title: 'Reset details',
-          subtitle: 'The submission report needs how long the reset took and how you will keep it up.'
+          subtitle: 'How long it took and how you will keep it up.'
         }) +
         '<label class="flex flex-col gap-gutter-xs max-w-xs">' +
           '<span class="font-label text-label-md pb-text">Time spent (minutes)</span>' +

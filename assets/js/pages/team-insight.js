@@ -20,7 +20,7 @@
       UI.pageHeader({
         eyebrow: 'Collaboration · Day 3',
         title: 'Teammate Conversation & Insight',
-        subtitle: 'Have a 15–20 minute non-work conversation (Dec 14). Keep private details out and ask permission before mentioning it in your video.',
+        subtitle: 'A 15–20 minute chat (Dec 14). Keep details private; ask permission before mentioning it.',
         actionsHtml: toggleHtml
       }) +
 
@@ -28,7 +28,7 @@
         UI.sectionHeader({
           icon: 'forum',
           title: 'Conversation Notes',
-          subtitle: 'Record private notes cleanly and commit to one observable workflow change.',
+          subtitle: 'Your notes and one workflow change.',
           rightHtml: UI.badge('Permission Needed', 'warning', 'team-permission-badge')
         }) +
 

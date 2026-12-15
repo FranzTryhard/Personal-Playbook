@@ -22,7 +22,7 @@
       UI.pageHeader({
         eyebrow: 'Pressure Plan',
         title: 'Pressure Management Plan',
-        subtitle: 'Customize your 3-step Step-Back Routine (synced with the Dashboard) and log your Day 5 practice.',
+        subtitle: 'Your 3-step routine and your Day 5 practice.',
         actionsHtml: timerBtnHtml
       }) +
 
@@ -42,7 +42,7 @@
             UI.sectionHeader({
               icon: 'warning',
               title: 'Early Warning Triggers',
-              subtitle: 'Recognize pressure cues before reactivity starts.'
+              subtitle: 'Spot the cue early.'
             }) +
             '<label class="flex flex-col gap-gutter-xs">' +
               '<span class="font-label text-label-md pb-text-muted">One trigger per line</span>' +

@@ -20,7 +20,7 @@
       UI.pageHeader({
         eyebrow: 'Reflection · Day 7',
         title: 'End-of-Week Reflection',
-        subtitle: 'Use the exact three reflection questions from your course material (Dec 18). Answer each in 2–3 sentences with specific day evidence.',
+        subtitle: 'Answer the three course questions (Dec 18) in 2–3 sentences each.',
         actionsHtml: toggleHtml
       }) +
 
@@ -40,7 +40,7 @@
         UI.sectionHeader({
           icon: 'arrow_forward',
           title: 'Carry-Forward Commitments',
-          subtitle: 'Identify habits and routines you will keep after Dec 19.'
+          subtitle: 'What you will keep after Dec 19.'
         }) +
         '<textarea id="wr-next" rows="3" placeholder="Which routines and habits will you continue beyond the 7-day assignment?" class="pb-textarea"></textarea>' +
       '</section>'

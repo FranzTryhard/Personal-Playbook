@@ -30,7 +30,7 @@
       UI.pageHeader({
         eyebrow: 'Overview',
         title: 'Assignment Overview',
-        subtitle: 'Track your seven-day pillar practice, daily commitments, and submission readiness.',
+        subtitle: 'Your week at a glance.',
         actionsHtml: daySelectHtml
       }) +
 

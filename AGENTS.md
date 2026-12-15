@@ -167,3 +167,19 @@ Completed in CLI / Node after the latest edits:
 - **Clean up global listeners/timers** inside each page module's `unmount()` hook so repeated hash switches never leak handlers.
 - **Preserve `personal_playbook_v1` compatibility** in `store.js` whenever adding fields (extend `createDefaultState()` and `migrateState()`).
 - **Keep hash links consistent (`#/<route>`):** Use `#/dashboard`, `#/my-pillars`, etc. across `layout.js`, `store.js`, and all view modules.
+
+## 12. Form field fix (Tailwind forms plugin)
+
+- Tailwind's forms plugin paints text/date/number inputs and checkboxes white. The last block of `assets/css/styles.css` overrides this with doubled class selectors (`.pb-input.pb-input`, etc.).
+- Guard: always give form fields the `pb-input`, `pb-select`, `pb-textarea` or `pb-checkbox` class. Do not style raw inputs with Tailwind colour utilities.
+
+## 13. Submission tabs and shorter text
+
+- Submission page is split into four tabs (Checklist, Report details, Video, Export) inside `submission-center.js`. All panels are rendered at once and toggled with `hidden`, so element ids and save logic are unchanged. Criteria groups are `<details>` and remember their open state across re-renders.
+- Page subtitles and helper text were shortened. Keep new helper text to one short line, and keep only warnings that affect a decision (starter text, passwords, permission).
+
+## 14. Playbook Calendar
+
+- `assets/js/ui-date.js` replaces every `input[type=date]` inside `#view-root` with a popover: a strip of the 9 course days (Dec 11–19) with progress dots read from the daily log, plus a month grid (any date stays selectable). Opt out with `data-native`.
+- The real input stays hidden and keeps its `YYYY-MM-DD` value; it receives `input` and `change` events. Saved data is unchanged.
+- Dots show only logged pillar progress for Days 1–7. Days 0 and 8 have no pillar log, so they show an empty dot.

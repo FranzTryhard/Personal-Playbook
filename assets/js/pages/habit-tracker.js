@@ -21,7 +21,7 @@
       UI.pageHeader({
         eyebrow: 'Pressure Plan · Habit Cut',
         title: 'Habit Cut Tracker',
-        subtitle: 'Choose one time-wasting habit, keep the same replacement action all week, and record slips, time lost, and notes honestly.',
+        subtitle: 'One habit to cut, one replacement, all week.',
         actionsHtml: UI.badge('0 / 7 days logged', 'accent', 'habit-summary-badge')
       }) +
 
@@ -47,7 +47,7 @@
         UI.sectionHeader({
           icon: 'tune',
           title: 'Habit to Reduce & Replacement Action',
-          subtitle: 'Define your trigger cue and the healthy replacement action.',
+          subtitle: 'Your trigger and your replacement.',
           rightHtml: '<button id="habit-setup-toggle" type="button" class="pb-btn-secondary pb-btn-sm hidden">Edit</button>'
         }) +
         '<div id="habit-setup-summary" class="pb-habit-summary hidden"></div>' +
@@ -75,7 +75,7 @@
         UI.sectionHeader({
           icon: 'list_alt',
           title: '7-Day Habit Cut Log (Dec 12–18)',
-          subtitle: 'Track slips, approximate minutes lost, and whether you used your replacement action.'
+          subtitle: 'Slips, minutes lost, replacement used.'
         }) +
         '<div class="pb-habit-scroll">' +
           '<div class="pb-habit-grid pb-habit-head" aria-hidden="true">' +

@@ -28,7 +28,7 @@
       UI.pageHeader({
         eyebrow: 'Pressure Plan · Time Block',
         title: 'Full-Day Time Blocking',
-        subtitle: 'Cover the full day (including meals, breaks, and personal time), then log Actual activity, Difference, and What you learned.',
+        subtitle: 'Plan the full day, then log what actually happened.',
         actionsHtml: daySelectHtml
       }) +
 

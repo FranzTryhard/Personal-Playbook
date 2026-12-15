@@ -14,7 +14,7 @@
       UI.pageHeader({
         eyebrow: 'Preferences & Backup',
         title: 'Settings & Data Backup',
-        subtitle: 'Export your local Personal Playbook data as JSON, restore from backup, or reset to baseline.'
+        subtitle: 'Export, restore or reset your data.'
       }) +
 
       '<section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">' +
