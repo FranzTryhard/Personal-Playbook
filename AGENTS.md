@@ -183,3 +183,7 @@ Completed in CLI / Node after the latest edits:
 - `assets/js/ui-date.js` replaces every `input[type=date]` inside `#view-root` with a popover: a strip of the 9 course days (Dec 11–19) with progress dots read from the daily log, plus a month grid (any date stays selectable). Opt out with `data-native`.
 - The real input stays hidden and keeps its `YYYY-MM-DD` value; it receives `input` and `change` events. Saved data is unchanged.
 - Dots show only logged pillar progress for Days 1–7. Days 0 and 8 have no pillar log, so they show an empty dot.
+
+## 15. Habit Cut table sizing
+
+- `.pb-habit-grid` `min-width` must equal the sum of the column minimums, the gaps and the row's side padding (currently 830px). If you change a column or padding, recompute it, otherwise the last column spills out of the row on narrower windows. Below that width the table scrolls sideways instead of overlapping.
