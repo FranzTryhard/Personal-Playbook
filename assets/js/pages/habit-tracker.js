@@ -163,24 +163,21 @@
         html +=
           '<div class="' + rowCls + '">' +
             '<div class="flex flex-col gap-gutter-xs min-w-0">' +
-              '<span class="font-title text-title-sm pb-text">Day ' + d + (isToday ? ' · Today' : '') + '</span>' +
-              '<span class="font-label text-label-sm pb-text-muted">' + UI.escapeHtml(dayMeta.date) + '</span>' +
+              '<span class="font-title text-title-sm pb-text">Day ' + d + '</span>' +
+              '<span class="font-label text-label-sm ' + (isToday ? 'pb-text' : 'pb-text-muted') + '">' + UI.escapeHtml(dayMeta.date) + (isToday ? ' · Today' : '') + '</span>' +
             '</div>' +
-            '<div class="flex flex-col gap-gutter-xs min-w-0">' +
-              '<select aria-label="Day ' + d + ' habit status" data-habit-day="' + d + '" class="habit-status-select pb-select pb-input-compact">' +
-                '<option value="pending"' + (entry.status === 'pending' ? ' selected' : '') + '>Not logged</option>' +
-                '<option value="avoided"' + (entry.status === 'avoided' ? ' selected' : '') + '>No — Avoided</option>' +
-                '<option value="reduced"' + (entry.status === 'reduced' ? ' selected' : '') + '>Reduced / within limit</option>' +
-                '<option value="slipped"' + (entry.status === 'slipped' ? ' selected' : '') + '>Yes — Slipped</option>' +
-              '</select>' +
-              '<span>' + statusBadge(entry.status) + '</span>' +
-            '</div>' +
+            '<select aria-label="Day ' + d + ' habit status" data-habit-day="' + d + '" data-pb-segmented class="habit-status-select pb-select pb-input-compact">' +
+              '<option value="pending" data-short="—"' + (entry.status === 'pending' ? ' selected' : '') + '>Not logged</option>' +
+              '<option value="avoided" data-short="Avoided" data-tone="success"' + (entry.status === 'avoided' ? ' selected' : '') + '>No — Avoided</option>' +
+              '<option value="reduced" data-short="In limit" data-tone="warning"' + (entry.status === 'reduced' ? ' selected' : '') + '>Reduced / within limit</option>' +
+              '<option value="slipped" data-short="Slipped" data-tone="error"' + (entry.status === 'slipped' ? ' selected' : '') + '>Yes — Slipped</option>' +
+            '</select>' +
             '<input type="number" min="0" max="50" aria-label="Day ' + d + ' slip count" data-habit-inc="' + d + '" value="' + Number(entry.incidents || 0) + '" class="habit-inc-input pb-input pb-input-compact tabular-nums">' +
             '<div class="pb-habit-unit"><input type="number" min="0" max="600" aria-label="Day ' + d + ' minutes lost" data-habit-timelost="' + d + '" value="' + Number(entry.timeLostMinutes || 0) + '" class="habit-timelost-input pb-input pb-input-compact tabular-nums"><span class="font-label text-label-sm pb-text-muted">min</span></div>' +
-            '<select aria-label="Day ' + d + ' replacement used" data-habit-rep="' + d + '" class="habit-rep-select pb-select pb-input-compact">' +
-              '<option value="pending"' + (entry.replacementUsed === 'pending' ? ' selected' : '') + '>—</option>' +
-              '<option value="yes"' + (entry.replacementUsed === 'yes' ? ' selected' : '') + '>Yes</option>' +
-              '<option value="no"' + (entry.replacementUsed === 'no' ? ' selected' : '') + '>No</option>' +
+            '<select aria-label="Day ' + d + ' replacement used" data-habit-rep="' + d + '" data-pb-segmented class="habit-rep-select pb-select pb-input-compact">' +
+              '<option value="pending" data-short="—"' + (entry.replacementUsed === 'pending' ? ' selected' : '') + '>Not set</option>' +
+              '<option value="yes" data-short="Yes"' + (entry.replacementUsed === 'yes' ? ' selected' : '') + '>Yes</option>' +
+              '<option value="no" data-short="No"' + (entry.replacementUsed === 'no' ? ' selected' : '') + '>No</option>' +
             '</select>' +
             '<input type="text" aria-label="Day ' + d + ' trigger note" data-habit-note="' + d + '" value="' + UI.escapeHtml(entry.triggerNote || '') + '" placeholder="What happened / trigger..." class="habit-note-input pb-input pb-input-compact">' +
           '</div>';
@@ -212,7 +209,9 @@
           Store.addActivity(state, 'Updated Day ' + day + ' habit cut log (' + e.target.value + ')', 'habit');
         }
         Store.saveState(state);
-        renderDays();
+        var row = e.target.closest('.pb-habit-row');
+        if (row) row.classList.toggle('is-idle', e.target.value === 'pending' && state.currentDay !== day);
+        updateSummary();
       } else if (e.target.classList.contains('habit-rep-select')) {
         var dayRep = parseInt(e.target.getAttribute('data-habit-rep'), 10);
         ht.days[dayRep].replacementUsed = e.target.value;
