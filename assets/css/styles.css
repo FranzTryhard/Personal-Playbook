@@ -1546,3 +1546,164 @@ textarea::placeholder {
   color: #cfcfcf;
   opacity: 1;
 }
+
+/* Habit cut log: one table, one line per day */
+.pb-habit-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+}
+
+.pb-habit-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 24px;
+}
+
+.pb-habit-stat + .pb-habit-stat {
+  border-left: 1px solid var(--pb-outline-variant);
+}
+
+.pb-habit-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--pb-radius);
+  background-color: var(--pb-surface-low);
+}
+
+.pb-habit-scroll {
+  overflow-x: auto;
+}
+
+.pb-habit-grid {
+  display: grid;
+  grid-template-columns: 120px 190px 76px 104px 110px minmax(180px, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-width: 860px;
+}
+
+.pb-habit-head {
+  padding: 0 16px 8px;
+  font-family: "Gotham", "Montserrat", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pb-on-surface-variant);
+}
+
+.pb-habit-row {
+  padding: 10px 16px;
+}
+
+.pb-habit-row.is-today {
+  border-color: #f2f2f2;
+}
+
+.pb-habit-row.is-idle {
+  opacity: 0.8;
+}
+
+.pb-habit-unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pb-habit-summary.hidden {
+  display: none;
+}
+
+
+/* ==== Status colors, Option A: grey pill with a colored dot ==== */
+:root {
+  --pb-success: #5bd89a;
+  --pb-warning: #f5b84b;
+  --pb-error: #f27b7b;
+  --pb-success-container: #2e2e2e;
+  --pb-on-success-container: #f2f2f2;
+  --pb-warning-container: #2e2e2e;
+  --pb-on-warning-container: #f2f2f2;
+  --pb-error-container: #2e2e2e;
+  --pb-on-error-container: #f2f2f2;
+}
+
+.pb-badge-success,
+.pb-badge-warning,
+.pb-badge-error {
+  background-color: #2e2e2e;
+  color: #f2f2f2;
+  border: 1px solid #3a3a3a;
+}
+
+.pb-badge-success::before,
+.pb-badge-warning::before,
+.pb-badge-error::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background-color: var(--pb-dot, #f2f2f2);
+}
+
+.pb-badge-success { --pb-dot: var(--pb-success); }
+.pb-badge-warning { --pb-dot: var(--pb-warning); }
+.pb-badge-error { --pb-dot: var(--pb-error); }
+
+/* Danger button: grey with red text */
+.pb-btn-danger {
+  background-color: #2e2e2e;
+  color: var(--pb-error);
+  border: 1px solid #4a3434;
+}
+
+.pb-btn-danger:hover {
+  background-color: #373030;
+  opacity: 1;
+}
+
+/* Saved pill */
+.pb-saved-pill {
+  border: 1px solid #3a3a3a;
+}
+
+.pb-saved-pill .material-symbols-outlined {
+  color: var(--pb-success);
+}
+
+/* Banners and notes: thin colored edge instead of a tinted box */
+.pb-highlight-panel {
+  background-color: #292929;
+  border: 1px solid #3a3a3a;
+  border-left-width: 3px;
+}
+
+.pb-highlight-panel:has(.pb-text-warning) {
+  border-left-color: var(--pb-warning);
+}
+
+.pb-highlight-panel:has(.pb-text-error) {
+  border-left-color: var(--pb-error);
+}
+
+.pb-highlight-panel.pb-banner-done,
+.pb-highlight-panel:has(.pb-text-success) {
+  border-left-color: var(--pb-success);
+}
+
+.pb-report-note.is-warn,
+.pb-report-note.is-ok {
+  background-color: #292929;
+  color: var(--pb-on-surface);
+  border: 1px solid #3a3a3a;
+  border-left-width: 3px;
+}
+
+.pb-report-note.is-warn { border-left-color: var(--pb-warning); }
+.pb-report-note.is-ok { border-left-color: var(--pb-success); }

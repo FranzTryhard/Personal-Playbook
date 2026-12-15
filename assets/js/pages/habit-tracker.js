@@ -25,38 +25,33 @@
         actionsHtml: UI.badge('0 / 7 days logged', 'accent', 'habit-summary-badge')
       }) +
 
-      '<section aria-label="Habit tracking metrics" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">' +
-        UI.statCard({
-          label: 'Days Logged',
-          icon: 'calendar_today',
-          value: '0 / 7',
-          valueId: 'habit-stat-logged',
-          subtext: 'Dec 12 – Dec 18'
-        }) +
-        UI.statCard({
-          label: 'On-Track Rate',
-          icon: 'trending_down',
-          value: '0%',
-          valueId: 'habit-success-rate',
-          progressHtml: '<div class="pb-progress-track"><div id="habit-rate-bar" class="pb-progress-fill" style="width: 0%;"></div></div>',
-          subtext: 'Avoided or within limit'
-        }) +
-        UI.statCard({
-          label: 'Total Time Lost',
-          icon: 'schedule',
-          value: '0 min',
-          valueId: 'habit-time-lost-total',
-          subtext: 'Across logged slips'
-        }) +
+      '<section aria-label="Habit tracking metrics" class="pb-card pb-habit-stats">' +
+        '<div class="pb-habit-stat">' +
+          '<span class="font-label text-label-md pb-text-muted">Days logged</span>' +
+          '<span id="habit-stat-logged" class="pb-stat-value">0 / 7</span>' +
+          '<span class="font-body text-body-sm pb-text-muted tabular-nums">Dec 12 – Dec 18</span>' +
+        '</div>' +
+        '<div class="pb-habit-stat">' +
+          '<span class="font-label text-label-md pb-text-muted">On-track rate</span>' +
+          '<span id="habit-success-rate" class="pb-stat-value">0%</span>' +
+          '<div class="pb-progress-track"><div id="habit-rate-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
+        '</div>' +
+        '<div class="pb-habit-stat">' +
+          '<span class="font-label text-label-md pb-text-muted">Total time lost</span>' +
+          '<span id="habit-time-lost-total" class="pb-stat-value">0 min</span>' +
+          '<span class="font-body text-body-sm pb-text-muted">Across logged slips</span>' +
+        '</div>' +
       '</section>' +
 
       '<section class="pb-card flex flex-col gap-gutter-md">' +
         UI.sectionHeader({
           icon: 'tune',
           title: 'Habit to Reduce & Replacement Action',
-          subtitle: 'Define your trigger cue and the healthy replacement action.'
+          subtitle: 'Define your trigger cue and the healthy replacement action.',
+          rightHtml: '<button id="habit-setup-toggle" type="button" class="pb-btn-secondary pb-btn-sm hidden">Edit</button>'
         }) +
-        '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">' +
+        '<div id="habit-setup-summary" class="pb-habit-summary hidden"></div>' +
+        '<div id="habit-setup-fields" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">' +
           '<label class="flex flex-col gap-gutter-xs">' +
             '<span class="font-label text-label-md pb-text">Habit to reduce</span>' +
             '<input id="habit-name" type="text" class="pb-input">' +
@@ -82,7 +77,12 @@
           title: '7-Day Habit Cut Log (Dec 12–18)',
           subtitle: 'Track slips, approximate minutes lost, and whether you used your replacement action.'
         }) +
-        '<div id="habit-days-list" class="flex flex-col gap-gutter-sm"></div>' +
+        '<div class="pb-habit-scroll">' +
+          '<div class="pb-habit-grid pb-habit-head" aria-hidden="true">' +
+            '<span>Day</span><span>Did I slip?</span><span>Slips</span><span>Time lost</span><span>Replacement</span><span>Trigger note</span>' +
+          '</div>' +
+          '<div id="habit-days-list" class="flex flex-col gap-gutter-xs"></div>' +
+        '</div>' +
       '</section>'
     );
   }
@@ -105,6 +105,32 @@
     limitInput.value = ht.dailyLimit || '';
     cueInput.value = ht.cue || '';
     replacementInput.value = ht.replacement || '';
+
+    var setupFields = root.querySelector('#habit-setup-fields');
+    var setupSummary = root.querySelector('#habit-setup-summary');
+    var setupToggle = root.querySelector('#habit-setup-toggle');
+    var editingSetup = !(ht.habitName && ht.replacement);
+
+    function renderSetup() {
+      var filled = Boolean(ht.habitName && ht.replacement);
+      setupFields.classList.toggle('hidden', !editingSetup);
+      setupSummary.classList.toggle('hidden', editingSetup || !filled);
+      setupToggle.classList.toggle('hidden', !filled);
+      setupToggle.textContent = editingSetup ? 'Done' : 'Edit';
+      if (!editingSetup && filled) {
+        var parts = [
+          ['Reducing', ht.habitName], ['Limit', ht.dailyLimit], ['Trigger', ht.cue], ['Instead', ht.replacement]
+        ].filter(function (p) { return p[1]; });
+        setupSummary.innerHTML = parts.map(function (p) {
+          return '<div class="flex flex-col gap-gutter-xs min-w-0"><span class="font-label text-label-sm pb-text-muted">' + UI.escapeHtml(p[0]) + '</span><span class="font-body text-body-md pb-text">' + UI.escapeHtml(p[1]) + '</span></div>';
+        }).join('');
+      }
+    }
+
+    setupToggle.addEventListener('click', function () {
+      editingSetup = !editingSetup;
+      renderSetup();
+    });
 
     function updateSummary() {
       var logged = 0;
@@ -129,47 +155,34 @@
       for (var d = 1; d <= 7; d++) {
         var dayMeta = Store.DAY_SCHEDULE[d];
         var entry = ht.days[d] || { status: 'pending', incidents: 0, timeLostMinutes: 0, replacementUsed: 'pending', triggerNote: '' };
+        var isToday = state.currentDay === d;
+        var rowCls = 'pb-row-card pb-habit-grid pb-habit-row' +
+          (isToday ? ' is-today' : '') +
+          (entry.status === 'pending' && !isToday ? ' is-idle' : '');
 
         html +=
-          '<div class="pb-row-card flex flex-col gap-gutter-sm">' +
-            '<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center">' +
-              '<div class="md:col-span-3 flex items-center justify-between md:justify-start gap-gutter-sm">' +
-                '<div class="flex flex-col">' +
-                  '<span class="font-title text-title-sm pb-text">Day ' + d + ' · ' + UI.escapeHtml(dayMeta.date) + '</span>' +
-                  '<span class="font-label text-label-sm pb-text-muted">Did I slip?</span>' +
-                '</div>' +
-                statusBadge(entry.status) +
-              '</div>' +
-              '<div class="md:col-span-3">' +
-                '<select data-habit-day="' + d + '" class="habit-status-select pb-select pb-input-compact">' +
-                  '<option value="pending"' + (entry.status === 'pending' ? ' selected' : '') + '>Not logged</option>' +
-                  '<option value="avoided"' + (entry.status === 'avoided' ? ' selected' : '') + '>No — Avoided</option>' +
-                  '<option value="reduced"' + (entry.status === 'reduced' ? ' selected' : '') + '>Reduced / within limit</option>' +
-                  '<option value="slipped"' + (entry.status === 'slipped' ? ' selected' : '') + '>Yes — Slipped</option>' +
-                '</select>' +
-              '</div>' +
-              '<div class="md:col-span-3 flex items-center gap-gutter-xs">' +
-                '<label class="font-label text-label-sm pb-text-muted shrink-0">Time lost (min):</label>' +
-                '<input type="number" min="0" max="600" data-habit-timelost="' + d + '" value="' + Number(entry.timeLostMinutes || 0) + '" class="habit-timelost-input pb-input pb-input-compact tabular-nums">' +
-              '</div>' +
-              '<div class="md:col-span-3 flex items-center gap-gutter-xs">' +
-                '<label class="font-label text-label-sm pb-text-muted shrink-0">Replacement:</label>' +
-                '<select data-habit-rep="' + d + '" class="habit-rep-select pb-select pb-input-compact">' +
-                  '<option value="pending"' + (entry.replacementUsed === 'pending' ? ' selected' : '') + '>—</option>' +
-                  '<option value="yes"' + (entry.replacementUsed === 'yes' ? ' selected' : '') + '>Yes</option>' +
-                  '<option value="no"' + (entry.replacementUsed === 'no' ? ' selected' : '') + '>No</option>' +
-                '</select>' +
-              '</div>' +
+          '<div class="' + rowCls + '">' +
+            '<div class="flex flex-col gap-gutter-xs min-w-0">' +
+              '<span class="font-title text-title-sm pb-text">Day ' + d + (isToday ? ' · Today' : '') + '</span>' +
+              '<span class="font-label text-label-sm pb-text-muted">' + UI.escapeHtml(dayMeta.date) + '</span>' +
             '</div>' +
-            '<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center">' +
-              '<div class="md:col-span-3 flex items-center gap-gutter-xs">' +
-                '<label class="font-label text-label-sm pb-text-muted shrink-0">Slip count:</label>' +
-                '<input type="number" min="0" max="50" data-habit-inc="' + d + '" value="' + Number(entry.incidents || 0) + '" class="habit-inc-input pb-input pb-input-compact tabular-nums">' +
-              '</div>' +
-              '<div class="md:col-span-9">' +
-                '<input type="text" data-habit-note="' + d + '" value="' + UI.escapeHtml(entry.triggerNote || '') + '" placeholder="What happened / trigger note..." class="habit-note-input pb-input pb-input-compact">' +
-              '</div>' +
+            '<div class="flex flex-col gap-gutter-xs min-w-0">' +
+              '<select aria-label="Day ' + d + ' habit status" data-habit-day="' + d + '" class="habit-status-select pb-select pb-input-compact">' +
+                '<option value="pending"' + (entry.status === 'pending' ? ' selected' : '') + '>Not logged</option>' +
+                '<option value="avoided"' + (entry.status === 'avoided' ? ' selected' : '') + '>No — Avoided</option>' +
+                '<option value="reduced"' + (entry.status === 'reduced' ? ' selected' : '') + '>Reduced / within limit</option>' +
+                '<option value="slipped"' + (entry.status === 'slipped' ? ' selected' : '') + '>Yes — Slipped</option>' +
+              '</select>' +
+              '<span>' + statusBadge(entry.status) + '</span>' +
             '</div>' +
+            '<input type="number" min="0" max="50" aria-label="Day ' + d + ' slip count" data-habit-inc="' + d + '" value="' + Number(entry.incidents || 0) + '" class="habit-inc-input pb-input pb-input-compact tabular-nums">' +
+            '<div class="pb-habit-unit"><input type="number" min="0" max="600" aria-label="Day ' + d + ' minutes lost" data-habit-timelost="' + d + '" value="' + Number(entry.timeLostMinutes || 0) + '" class="habit-timelost-input pb-input pb-input-compact tabular-nums"><span class="font-label text-label-sm pb-text-muted">min</span></div>' +
+            '<select aria-label="Day ' + d + ' replacement used" data-habit-rep="' + d + '" class="habit-rep-select pb-select pb-input-compact">' +
+              '<option value="pending"' + (entry.replacementUsed === 'pending' ? ' selected' : '') + '>—</option>' +
+              '<option value="yes"' + (entry.replacementUsed === 'yes' ? ' selected' : '') + '>Yes</option>' +
+              '<option value="no"' + (entry.replacementUsed === 'no' ? ' selected' : '') + '>No</option>' +
+            '</select>' +
+            '<input type="text" aria-label="Day ' + d + ' trigger note" data-habit-note="' + d + '" value="' + UI.escapeHtml(entry.triggerNote || '') + '" placeholder="What happened / trigger..." class="habit-note-input pb-input pb-input-compact">' +
           '</div>';
       }
 
@@ -188,6 +201,8 @@
         Store.saveState(state);
       });
     });
+
+    renderSetup();
 
     daysList.addEventListener('change', function (e) {
       if (e.target.classList.contains('habit-status-select')) {
