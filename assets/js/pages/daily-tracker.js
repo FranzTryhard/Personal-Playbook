@@ -12,30 +12,30 @@
   function render() {
     return (
       UI.pageHeader({
-        eyebrow: 'Daily Execution',
-        title: '7-Day Daily Tracker',
-        subtitle: 'Check off completed pillars, track your 3 Most Important Tasks (MITs), and log daily obstacles.',
+        eyebrow: 'Daily log',
+        title: '7-Day Tracker',
+        subtitle: 'Log your day.',
         actionsHtml: UI.badge('0% complete', 'accent', 'daily-overall-badge')
       }) +
 
       '<section aria-label="Daily tracker summary" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">' +
         UI.statCard({
-          label: 'Selected Day Pillars',
+          label: 'Pillars',
           icon: 'check_circle',
           value: '0 / 4',
           valueId: 'daily-stat-pillars',
-          subtext: 'Daily commitments checked',
+          subtext: 'checked today',
           subId: 'daily-stat-pillars-sub'
         }) +
         UI.statCard({
-          label: 'Selected Day MITs',
+          label: 'MITs',
           icon: 'checklist',
           value: '0 / 3',
           valueId: 'daily-stat-mits',
-          subtext: 'Top priority tasks completed'
+          subtext: 'done today'
         }) +
         UI.statCard({
-          label: '7-Day Progress',
+          label: '7-day progress',
           icon: 'donut_large',
           value: '0%',
           valueId: 'daily-stat-overall',
@@ -55,7 +55,6 @@
                 '<span class="material-symbols-outlined text-[20px] pb-text-primary" aria-hidden="true">check_circle</span>' +
                 '<h2 id="selected-day-heading" class="font-headline text-headline-md pb-text">Day 1 — Dec 12</h2>' +
               '</div>' +
-              '<p class="font-body text-body-sm pb-text-muted">Mark each active daily pillar completed today.</p>' +
             '</div>' +
             '<span id="day-pillars-count" class="pb-badge pb-badge-neutral tabular-nums">0 / 4</span>' +
           '</header>' +
@@ -67,9 +66,8 @@
             '<div class="flex flex-col gap-gutter-xs">' +
               '<div class="flex items-center gap-gutter-sm">' +
                 '<span class="material-symbols-outlined text-[20px] pb-text-primary" aria-hidden="true">checklist</span>' +
-                '<h2 class="font-headline text-headline-md pb-text">3 Most Important Tasks (MITs)</h2>' +
+                '<h2 class="font-headline text-headline-md pb-text">Top 3 tasks (MITs)</h2>' +
               '</div>' +
-              '<p class="font-body text-body-sm pb-text-muted">Planned priorities and completion status for this day.</p>' +
             '</div>' +
             '<span id="day-mits-count" class="pb-badge pb-badge-neutral tabular-nums">0 / 3</span>' +
           '</header>' +
@@ -80,17 +78,16 @@
       '<section class="pb-card flex flex-col gap-gutter-md">' +
         UI.sectionHeader({
           icon: 'edit_note',
-          title: 'Obstacles & End-of-Day Notes',
-          subtitle: 'Record what happened honestly; plan tomorrow’s tasks each night.'
+          title: 'Notes'
         }) +
         '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">' +
           '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Obstacles encountered &amp; how handled</span>' +
-            '<textarea id="day-obstacles" rows="3" placeholder="What got in the way today? How did you handle it?" class="pb-textarea"></textarea>' +
+            '<span class="font-label text-label-md pb-text">Obstacles</span>' +
+            '<textarea id="day-obstacles" rows="2" placeholder="What got in the way?" class="pb-textarea"></textarea>' +
           '</label>' +
           '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Daily reflection / wins</span>' +
-            '<textarea id="day-notes" rows="3" placeholder="Key wins, energy level, or adjustments for tomorrow..." class="pb-textarea"></textarea>' +
+            '<span class="font-label text-label-md pb-text">Wins</span>' +
+            '<textarea id="day-notes" rows="2" placeholder="What went well?" class="pb-textarea"></textarea>' +
           '</label>' +
         '</div>' +
       '</section>' +
@@ -98,8 +95,7 @@
       '<section class="pb-card flex flex-col gap-gutter-md">' +
         UI.sectionHeader({
           icon: 'menu_book',
-          title: 'Reading this week',
-          subtitle: 'Your book and how many chapters you read. This goes into the submission report.'
+          title: 'Reading'
         }) +
         '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">' +
           '<label class="flex flex-col gap-gutter-xs">' +
@@ -107,7 +103,7 @@
             '<input id="reading-book" type="text" class="pb-input">' +
           '</label>' +
           '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Chapters read this week</span>' +
+            '<span class="font-label text-label-md pb-text">Chapters read</span>' +
             '<input id="reading-chapters" type="text" inputmode="numeric" placeholder="e.g., 4" class="pb-input">' +
           '</label>' +
         '</div>' +

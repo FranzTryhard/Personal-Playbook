@@ -24,7 +24,7 @@
       UI.pageHeader({
         eyebrow: 'Management',
         title: 'Four Daily Pillars',
-        subtitle: 'Define your daily commitments, targets, purpose, and long-term goals. Changes auto-save locally.',
+        subtitle: 'Your four pillars. Changes save automatically.',
         actionsHtml: actionsHtml
       }) +
 
