@@ -1583,14 +1583,16 @@ textarea::placeholder {
 
 .pb-habit-grid {
   display: grid;
-  grid-template-columns: 104px 290px 64px 96px 136px minmax(150px, 1fr);
-  gap: 12px;
+  /* min-width = sum of the minimum column widths + gaps + the row's side padding, so nothing spills out of a row */
+  grid-template-columns: 92px minmax(260px, 1.6fr) 56px 92px 120px minmax(130px, 1fr);
+  gap: 10px;
   align-items: center;
-  min-width: 900px;
+  min-width: 830px;
+  box-sizing: border-box;
 }
 
 .pb-habit-head {
-  padding: 0 16px 8px;
+  padding: 0 12px 8px;
   font-family: "Gotham", "Montserrat", sans-serif;
   font-size: 11px;
   font-weight: 600;
@@ -1600,7 +1602,7 @@ textarea::placeholder {
 }
 
 .pb-habit-row {
-  padding: 10px 16px;
+  padding: 10px 12px;
 }
 
 .pb-habit-row.is-today {
