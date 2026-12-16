@@ -8,13 +8,32 @@
 
   var THEME_KEY = 'personal_playbook_theme';
 
+  // Each item has an icon color (hue) and, for groups, sub-items. Sub-item links point at the
+  // same routes the in-page tabs use, so old links and bookmarks keep working.
   var NAV_ITEMS = [
-    { id: 'today', label: 'Today', icon: 'today', href: '#/today' },
-    { id: 'pressure-plan', label: 'Pressure Plan', icon: 'self_improvement', href: '#/pressure-plan' },
-    { id: 'week-tasks', label: 'Week Tasks', icon: 'task_alt', href: '#/week-tasks' },
-    { id: 'submission-center', label: 'Submission', icon: 'inventory_2', href: '#/submission-center' },
-    { id: 'setup', label: 'Setup & Backup', icon: 'settings', href: '#/setup' }
+    { id: 'today', label: 'Today', icon: 'today', href: '#/today', hue: 'cyan' },
+    { id: 'pressure-plan', label: 'Pressure Plan', icon: 'self_improvement', href: '#/pressure-plan', hue: 'violet', subs: [
+      { label: 'Habit cut', hash: 'habit-tracker' },
+      { label: 'Time blocking', hash: 'time-blocking' },
+      { label: 'Step-back routine', hash: 'step-back' }
+    ] },
+    { id: 'week-tasks', label: 'Week Tasks', icon: 'task_alt', href: '#/week-tasks', hue: 'green', subs: [
+      { label: 'Team Insight', hash: 'team-insight' },
+      { label: 'Workspace Reset', hash: 'workspace-reset' },
+      { label: 'Weekly Reflection', hash: 'weekly-reflection' }
+    ] },
+    { id: 'submission-center', label: 'Submission', icon: 'inventory_2', href: '#/submission-center', hue: 'pink', subs: [
+      { label: 'Checklist', hash: 'submission-checklist', badgeId: 'side-open-count' },
+      { label: 'Report details', hash: 'submission-details' },
+      { label: 'Video', hash: 'submission-video' },
+      { label: 'Export', hash: 'submission-export' }
+    ] },
+    { id: 'setup', label: 'Setup & Backup', icon: 'settings', href: '#/setup', hue: 'amber', subs: [
+      { label: 'My Pillars', hash: 'my-pillars' },
+      { label: 'Backup & data', hash: 'settings' }
+    ] }
   ];
+  var SUB_HUES = ['cyan', 'violet', 'green', 'pink'];
 
   // When a page is shown inside a tabbed or stacked host page, its own big title is
   // replaced by a slim header so the host page's title is the only one on screen.
@@ -174,17 +193,38 @@
     if (!mount) return;
     mount.className = 'contents';
 
-    var navLinksHtml = NAV_ITEMS.map(function (item) {
+    function navGroupHtml(item) {
       var isActive = item.id === activeId;
       var cls = isActive ? 'pb-nav-link is-active' : 'pb-nav-link';
       var ariaCurrent = isActive ? ' aria-current="page"' : '';
-
-      return (
+      var link =
         '<a href="' + escapeHtml(item.href) + '" data-nav-id="' + escapeHtml(item.id) + '"' + ariaCurrent + ' class="' + cls + '">' +
-          '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + escapeHtml(item.icon) + '</span>' +
-          '<span>' + escapeHtml(item.label) + '</span>' +
-        '</a>'
-      );
+          '<span class="pb-nav-ico" data-hue="' + item.hue + '"><span class="material-symbols-outlined" aria-hidden="true">' + escapeHtml(item.icon) + '</span></span>' +
+          '<span class="pb-nav-text">' + escapeHtml(item.label) + '</span>' +
+          (item.subs ? '<span class="material-symbols-outlined pb-nav-chev" aria-hidden="true">expand_more</span>' : '') +
+        '</a>';
+      if (!item.subs) return '<div class="pb-nav-group" data-group="' + escapeHtml(item.id) + '">' + link + '</div>';
+      var subs = item.subs.map(function (sub, i) {
+        return '<a href="#/' + escapeHtml(sub.hash) + '" class="pb-sub-link" data-sub-hash="' + escapeHtml(sub.hash) + '">' +
+          '<span class="pb-sub-dot" data-hue="' + SUB_HUES[i % SUB_HUES.length] + '" aria-hidden="true"></span>' +
+          '<span class="pb-nav-text">' + escapeHtml(sub.label) + '</span>' +
+          (sub.badgeId ? '<span id="' + sub.badgeId + '" class="pb-sub-badge" hidden></span>' : '') +
+        '</a>';
+      }).join('');
+      return '<div class="pb-nav-group' + (isActive ? ' is-open' : '') + '" data-group="' + escapeHtml(item.id) + '">' + link +
+        '<div class="pb-sub-wrap"><div class="pb-sub-list">' + subs + '</div></div></div>';
+    }
+    var mainItems = NAV_ITEMS.filter(function (i) { return i.id !== 'setup'; });
+    var setupItem = NAV_ITEMS.filter(function (i) { return i.id === 'setup'; })[0];
+    var navLinksHtml = mainItems.map(navGroupHtml).join('') +
+      '<div class="pb-nav-sep" role="separator"></div>' + navGroupHtml(setupItem);
+
+    var Store0 = global.PlaybookStore;
+    var days = (Store0 && Store0.DAY_SCHEDULE) || [];
+    var curDay = 0;
+    try { curDay = Store0.loadState().currentDay || 0; } catch (e) { /* ignore */ }
+    var dayOptions = days.map(function (d) {
+      return '<option value="' + d.day + '"' + (d.day === curDay ? ' selected' : '') + '>' + escapeHtml('Day ' + d.day + ' · ' + d.date + (d.day === 0 ? ' (Setup)' : d.day === 8 ? ' (Submit)' : '')) + '</option>';
     }).join('');
 
     mount.innerHTML =
@@ -192,7 +232,7 @@
       '<header id="app-mobile-bar" class="lg:hidden flex items-center justify-between px-gutter-md py-gutter-sm sticky top-0 z-30">' +
         '<a href="#/today" class="flex items-center gap-gutter-sm">' +
           '<img src="assets/img/logo.png" alt="" class="pb-brand-logo">' +
-          '<span class="font-headline text-title-sm pb-text">Personal Playbook</span>' +
+          '<span class="font-headline text-title-sm pb-text">Playbook</span>' +
         '</a>' +
         '<button id="mobile-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar" class="pb-btn-secondary pb-btn-sm">' +
           '<span class="material-symbols-outlined text-[20px]">menu</span>' +
@@ -204,40 +244,60 @@
 
       '<!-- Persistent Left Sidebar -->' +
       '<aside id="app-sidebar" class="hidden lg:flex fixed lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto inset-y-0 left-0 z-50 w-60 shrink-0 flex-col justify-between p-gutter-md">' +
-        '<div class="flex flex-col gap-gutter-lg">' +
-          '<div class="flex items-start justify-between px-gutter-xs pt-gutter-xs">' +
-            '<a href="#/today" class="pb-brand-stack">' +
-              '<img src="assets/img/logo.png" alt="" class="pb-brand-logo pb-brand-logo-lg">' +
-              '<div class="flex flex-col gap-gutter-xs">' +
-                '<span class="font-headline text-title-sm pb-text">Personal Playbook</span>' +
-                '<span class="font-body text-label-sm pb-text-muted">Dec 11 – Dec 19, 2026</span>' +
-              '</div>' +
+        '<div class="flex flex-col gap-gutter-md">' +
+          '<div class="flex items-center justify-between px-gutter-xs pt-gutter-xs">' +
+            '<a href="#/today" class="pb-brand-row" title="Personal Playbook, Dec 11 – Dec 19, 2026">' +
+              '<img src="assets/img/logo.png" alt="" class="pb-brand-logo">' +
+              '<span class="pb-brand-name">Playbook</span>' +
             '</a>' +
             '<button id="mobile-nav-close" type="button" aria-label="Close navigation menu" class="lg:hidden pb-btn-secondary pb-btn-sm">' +
               '<span class="material-symbols-outlined text-[18px]">close</span>' +
             '</button>' +
           '</div>' +
+          '<div class="pb-switcher">' +
+            '<select id="side-day" aria-label="Current day" class="pb-select pb-input-compact">' + dayOptions + '</select>' +
+          '</div>' +
           '<nav aria-label="Primary" class="flex flex-col gap-gutter-xs">' +
             navLinksHtml +
           '</nav>' +
         '</div>' +
-        '<div class="pt-gutter-md pb-divider-top px-gutter-xs flex flex-col gap-gutter-sm">' +
-          '<div class="pb-side-progress" id="side-progress" aria-label="Submission progress">' +
-            '<div class="flex items-center justify-between">' +
-              '<span class="font-label text-label-md pb-text-muted">Submission</span>' +
-              '<span id="side-progress-count" class="font-label text-label-md pb-text tabular-nums">0 / 21</span>' +
-            '</div>' +
-            '<div class="pb-progress-track"><div id="side-progress-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
+        '<div class="flex flex-col gap-gutter-sm">' +
+          '<a href="#/submission-checklist" class="pb-focus-card" id="side-progress" aria-label="Submission progress">' +
+            '<span class="pb-focus-eyebrow"><span class="material-symbols-outlined" aria-hidden="true">flag</span>Next to finish</span>' +
+            '<span id="side-next" class="pb-focus-title">Loading…</span>' +
+            '<span class="pb-focus-row"><span class="pb-text-muted">Submission</span><span id="side-progress-count" class="tabular-nums">0 / 21</span></span>' +
+            '<span class="pb-progress-track"><span id="side-progress-bar" class="pb-progress-fill" style="width: 0%;"></span></span>' +
+          '</a>' +
+          '<div class="pb-profile">' +
+            '<span id="side-avatar" class="pb-avatar" aria-hidden="true">PB</span>' +
+            '<span class="pb-profile-text">' +
+              '<span id="side-name" class="pb-profile-name">Add your name</span>' +
+              '<span class="pb-profile-sub"><span id="save-indicator" class="pb-save-dot">Local Ready</span></span>' +
+            '</span>' +
+            '<a href="#/my-pillars" class="pb-profile-go" aria-label="Edit your name in My Pillars" title="Edit your name"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>' +
           '</div>' +
-          '<div class="flex items-center justify-between">' +
-            '<span class="font-label text-label-md pb-text-muted">Auto-save</span>' +
-            '<span id="save-indicator" class="pb-badge pb-badge-success">Local Ready</span>' +
-          '</div>' +
-          '<span class="font-body text-body-sm pb-text-muted">Saved in browser storage</span>' +
         '</div>' +
       '</aside>';
 
     bindShellEvents();
+  }
+
+  function setActiveSub() {
+    var cur = String(global.location.hash || '').replace(/^#\/?/, '').split('?')[0];
+    var subs = document.querySelectorAll('#app-sidebar a[data-sub-hash]');
+    var any = false;
+    Array.prototype.forEach.call(subs, function (a) {
+      var on = a.getAttribute('data-sub-hash') === cur;
+      if (on) any = true;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    // Open the group that holds the active sub-item (covers pages that switch tab on their own).
+    if (any) {
+      Array.prototype.forEach.call(document.querySelectorAll('#app-sidebar .pb-nav-group'), function (g) {
+        if (g.querySelector('a.pb-sub-link.is-active')) g.classList.add('is-open');
+      });
+    }
   }
 
   function setActiveNav(activeId) {
@@ -250,7 +310,10 @@
       } else {
         link.removeAttribute('aria-current');
       }
+      var group = link.closest('.pb-nav-group');
+      if (group) group.classList.toggle('is-open', isActive);
     });
+    setActiveSub();
   }
 
   function closeDrawer() {
@@ -280,6 +343,30 @@
     var closeBtn = document.getElementById('mobile-nav-close');
     var backdrop = document.getElementById('mobile-nav-backdrop');
     var sidebar = document.getElementById('app-sidebar');
+
+    var daySel = document.getElementById('side-day');
+    if (daySel) {
+      daySel.addEventListener('change', function () {
+        var Store = global.PlaybookStore;
+        var st = Store.loadState();
+        var next = parseInt(daySel.value, 10) || 0;
+        if (st.currentDay === next) return;
+        st.currentDay = next;
+        Store.addActivity(st, 'Switched active day to Day ' + next, 'progress');
+        Store.saveState(st);
+        showToast('Active day updated to Day ' + next + '.');
+      });
+    }
+    document.addEventListener('playbook:saved', function () {
+      var sel = document.getElementById('side-day');
+      var st = global.PlaybookStore.loadState();
+      if (sel && String(st.currentDay) !== sel.value) {
+        sel.value = String(st.currentDay);
+        if (global.PlaybookMenu) global.PlaybookMenu.enhance();
+      }
+    });
+    global.addEventListener('playbook:tab', setActiveSub);
+    global.addEventListener('hashchange', setActiveSub);
 
     if (openBtn) openBtn.addEventListener('click', openDrawer);
     if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
@@ -337,6 +424,7 @@
     badge: badge,
     renderShell: renderShell,
     setActiveNav: setActiveNav,
+    setActiveSub: setActiveSub,
     closeDrawer: closeDrawer,
     showToast: showToast,
     hideToast: hideToast

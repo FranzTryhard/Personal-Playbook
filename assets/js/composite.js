@@ -50,11 +50,12 @@
     }
 
     function render(state) {
-      var head = UI.pageHeader({ eyebrow: cfg.eyebrow, title: cfg.title, subtitle: cfg.subtitle });
+      var head = UI.pageHeader({ eyebrow: cfg.eyebrow, title: cfg.title, subtitle: cfg.subtitle, actionsHtml: typeof cfg.actions === 'function' ? cfg.actions(state) : '' });
       if (cfg.layout === 'stack') {
-        return head + '<div class="pb-stack">' + parts.map(function (p, i) {
+        // bare: no section labels and tighter spacing (used by Today).
+        return head + '<div class="pb-stack' + (cfg.bare ? ' pb-stack-bare' : '') + '">' + parts.map(function (p, i) {
           return '<section class="pb-stack-part" aria-label="' + UI.escapeHtml(p.label) + '">' +
-            '<h2 class="pb-stack-label">' + UI.escapeHtml(p.label) + '</h2>' +
+            (cfg.bare ? '' : '<h2 class="pb-stack-label">' + UI.escapeHtml(p.label) + '</h2>') +
             '<div class="pb-embed" data-comp-part="' + i + '"></div></section>';
         }).join('') + '</div>';
       }
@@ -82,6 +83,7 @@
       });
       // Keep the address bar pointing at the tab so refresh and sharing land on it.
       try { global.history.replaceState(null, '', '#/' + part.hash); } catch (e) { /* ignore */ }
+      try { global.dispatchEvent(new Event('playbook:tab')); } catch (e) { /* ignore */ }
     }
 
     var tabHandler = null;

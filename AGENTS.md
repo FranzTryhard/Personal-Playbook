@@ -187,3 +187,15 @@ Completed in CLI / Node after the latest edits:
 ## 15. Habit Cut table sizing
 
 - `.pb-habit-grid` `min-width` must equal the sum of the column minimums, the gaps and the row's side padding (currently 830px). If you change a column or padding, recompute it, otherwise the last column spills out of the row on narrower windows. Below that width the table scrolls sideways instead of overlapping.
+
+## 16. Playbook layout (inspired by a task-manager reference)
+
+Goal: change structure and placement only. Pages, routes, data and logic stay as they are.
+- Step 1 (done first): brand "Playbook" inline with the logo; sidebar rebuilt with a day switcher, colored icon tiles, expandable groups whose sub-items replace the in-page tab rows (tab rows are hidden by CSS, tab switching still works), a focus card (next open criterion + progress) and a profile row. Submission tabs gain routes `#/submission-checklist`, `-details`, `-video`, `-export`.
+- Step 2: Today top cards (progress stats + pillar rings). Step 3: Daily log as three columns. Step 4: other pages get the same title / stat row / cards pattern. Step 5: final checks.
+- Sidebar day switcher (`#side-day`) sets `state.currentDay` like the Overview dropdown does; both stay in sync through the `playbook:saved` event.
+- Sub-item highlighting follows `location.hash`; pages that switch tabs call `replaceState` and then dispatch `playbook:tab`.
+- Page pattern (steps 2–4 done): every page is a title, then a row of widgets (`.pb-widgets`, `.pb-widgets-3` for three), then compact cards (`.pb-card-slim`) in columns (`.pb-log-cols`, `.pb-cols-2`). Widgets keep ids so live updates still work; each page has an `updateWidgets()`/`refresh()` that fills them.
+- Embedded pages (tabs inside Pressure Plan, Week Tasks, Setup) drop their own header and use `.pb-embed-actions` for right-aligned buttons. Do not re-add eyebrows or per-page badges that duplicate a widget.
+- Widgets count whatever is saved, so unedited starter text counts as filled. The Submission checklist is still the source of truth for "complete".
+- Planned vs Actual fields have no placeholders on purpose; the labels carry the meaning.

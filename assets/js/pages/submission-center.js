@@ -59,11 +59,20 @@
 
     return (
       UI.pageHeader({
-        eyebrow: 'Submission · Day 8',
         title: 'Submission',
-        subtitle: 'Check the 21 criteria, fill in what is missing, then download your files.',
-        actionsHtml: UI.badge('0 / 21 complete', 'accent', 'sc-badge')
+        subtitle: 'Check the 21 criteria, fill in what is missing, then download your files.'
       }) +
+
+      '<section aria-label="Submission summary" class="pb-widgets">' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="green"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Complete</span><span id="sc-w-done" class="pb-widget-value">0 / 21</span><span class="pb-widget-sub">criteria done</span></div></article>' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="amber"><span class="material-symbols-outlined" aria-hidden="true">pending</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Incomplete</span><span id="sc-w-partial" class="pb-widget-value">0</span><span class="pb-widget-sub">started, not finished</span></div></article>' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="pink"><span class="material-symbols-outlined" aria-hidden="true">error</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Missing</span><span id="sc-w-missing" class="pb-widget-value">0</span><span class="pb-widget-sub">nothing entered yet</span></div></article>' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="cyan"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Package</span><span id="sc-w-state" class="pb-widget-value">Draft</span><span class="pb-widget-sub">Day 8 · Dec 18</span></div></article>' +
+      '</section>' +
 
       '<div class="pb-sticky-progress" aria-label="Submission progress">' +
         '<div class="flex items-center justify-between gap-gutter-md">' +
@@ -424,10 +433,13 @@
       var photos = Sub.photos.getMeta();
       var result = Sub.evaluate(state, photos);
       lastResult = result;
-      els.badge.textContent = result.complete + ' / ' + result.total + ' complete';
-      els.badge.className = result.ready ? 'pb-badge pb-badge-success tabular-nums' : 'pb-badge pb-badge-accent tabular-nums';
+      var setW = function (id, v) { var n = root.querySelector(id); if (n) n.textContent = v; };
+      setW('#sc-w-done', result.complete + ' / ' + result.total);
+      setW('#sc-w-partial', String(result.partial));
+      setW('#sc-w-missing', String(result.missing));
+      setW('#sc-w-state', result.ready ? 'Ready' : 'Draft');
       els.bar.style.width = result.pct + '%';
-      els.summary.textContent = result.complete + ' of ' + result.total + ' complete · ' + result.partial + ' incomplete · ' + result.missing + ' missing';
+      els.summary.textContent = result.pct + '% complete';
       var nextEl = root.querySelector('#sc-next');
       if (nextEl) {
         var firstOpen = result.items.filter(function (it) { return it.status !== 'complete'; })[0];
@@ -505,8 +517,13 @@
     });
 
     // ---- clicks (delegated) ----
+    var TAB_HASH = { check: 'submission-checklist', details: 'submission-details', video: 'submission-video', export: 'submission-export' };
     function showTab(id) {
       lastTab = id;
+      try {
+        window.history.replaceState(null, '', '#/' + TAB_HASH[id]);
+        window.dispatchEvent(new Event('playbook:tab'));
+      } catch (e) { /* ignore */ }
       Array.prototype.forEach.call(root.querySelectorAll('[data-sc-panel]'), function (p) {
         p.hidden = p.getAttribute('data-sc-panel') !== id;
       });
@@ -593,15 +610,19 @@
   };
   Router.register('submission-center', definition);
 
-  // Old "Final Submission" links land here and jump to the video card.
-  Router.register('final-submission', {
-    title: definition.title,
-    nav: definition.nav,
-    render: render,
-    mount: function (root, state) {
-      lastTab = 'video';
-      mount(root, state);
-    },
-    unmount: unmount
+  // Sub-routes used by the sidebar. Each opens the matching tab. The old "Final Submission"
+  // link opens the video tab.
+  [['final-submission', 'video'], ['submission-checklist', 'check'], ['submission-details', 'details'],
+   ['submission-video', 'video'], ['submission-export', 'export']].forEach(function (pair) {
+    Router.register(pair[0], {
+      title: definition.title,
+      nav: definition.nav,
+      render: render,
+      mount: function (root, state) {
+        lastTab = pair[1];
+        mount(root, state);
+      },
+      unmount: unmount
+    });
   });
 })();

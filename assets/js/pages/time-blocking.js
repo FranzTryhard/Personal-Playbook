@@ -25,39 +25,19 @@
       '</div>';
 
     return (
-      UI.pageHeader({
-        eyebrow: 'Pressure Plan · Time Block',
-        title: 'Full-Day Time Blocking',
-        subtitle: 'Plan the full day, then log what actually happened.',
-        actionsHtml: daySelectHtml
-      }) +
+      '<div class="pb-embed-actions">' + daySelectHtml + '</div>' +
 
-      '<section aria-label="Time blocking summary" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">' +
-        UI.statCard({
-          label: 'Blocks Scheduled',
-          icon: 'calendar_view_day',
-          value: '0',
-          valueId: 'tb-stat-total',
-          subtext: 'Planned slots for selected day'
-        }) +
-        UI.statCard({
-          label: 'Completed Blocks',
-          icon: 'check_box',
-          value: '0 / 0',
-          valueId: 'tb-stat-done',
-          progressHtml: '<div class="pb-progress-track"><div id="tb-stat-bar" class="pb-progress-fill" style="width: 0%;"></div></div>',
-          subtext: 'Executed as scheduled'
-        }) +
-        UI.statCard({
-          label: 'Actuals Reviewed',
-          icon: 'compare_arrows',
-          value: '0 / 0',
-          valueId: 'tb-stat-reviewed',
-          subtext: 'With actual or variance notes'
-        }) +
+      '<section aria-label="Time blocking summary" class="pb-widgets pb-widgets-3">' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="cyan"><span class="material-symbols-outlined" aria-hidden="true">calendar_view_day</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Blocks scheduled</span><span id="tb-stat-total" class="pb-widget-value">0</span><span class="pb-widget-sub">for the selected day</span></div></article>' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="green"><span class="material-symbols-outlined" aria-hidden="true">check_box</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Completed</span><span id="tb-stat-done" class="pb-widget-value">0 / 0</span>' +
+          '<div class="pb-progress-track pb-widget-bar"><div id="tb-stat-bar" class="pb-progress-fill" style="width: 0%;"></div></div></div></article>' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="pink"><span class="material-symbols-outlined" aria-hidden="true">compare_arrows</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Actuals reviewed</span><span id="tb-stat-reviewed" class="pb-widget-value">0 / 0</span><span class="pb-widget-sub">actual or variance noted</span></div></article>' +
       '</section>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'add_circle',
           title: 'Add Time Block',
@@ -95,13 +75,13 @@
         '</form>' +
       '</section>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'schedule',
           title: 'Planned vs. Actual Schedule',
           rightHtml: UI.badge('0 / 0 completed', 'accent', 'tb-stats')
         }) +
-        '<div id="tb-list" class="flex flex-col gap-gutter-md"></div>' +
+        '<div id="tb-list" class="flex flex-col gap-gutter-sm"></div>' +
       '</section>'
     );
   }
@@ -170,15 +150,15 @@
             '<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">' +
               '<label class="flex flex-col gap-gutter-xs">' +
                 '<span class="font-label text-label-sm pb-text-muted">Actual activity</span>' +
-                '<input type="text" data-tb-field="actualActivity" data-tb-id="' + idEsc + '" value="' + UI.escapeHtml(block.actualActivity || '') + '" placeholder="What actually happened?" class="tb-field-input pb-input pb-input-compact">' +
+                '<input type="text" data-tb-field="actualActivity" data-tb-id="' + idEsc + '" value="' + UI.escapeHtml(block.actualActivity || '') + '" class="tb-field-input pb-input pb-input-compact">' +
               '</label>' +
               '<label class="flex flex-col gap-gutter-xs">' +
                 '<span class="font-label text-label-sm pb-text-muted">Difference / what changed</span>' +
-                '<input type="text" data-tb-field="difference" data-tb-id="' + idEsc + '" value="' + UI.escapeHtml(block.difference || '') + '" placeholder="Delay, distraction, or exact match..." class="tb-field-input pb-input pb-input-compact">' +
+                '<input type="text" data-tb-field="difference" data-tb-id="' + idEsc + '" value="' + UI.escapeHtml(block.difference || '') + '" class="tb-field-input pb-input pb-input-compact">' +
               '</label>' +
               '<label class="flex flex-col gap-gutter-xs">' +
                 '<span class="font-label text-label-sm pb-text-muted">What I learned</span>' +
-                '<input type="text" data-tb-field="learned" data-tb-id="' + idEsc + '" value="' + UI.escapeHtml(block.learned || '') + '" placeholder="Adjustment for future blocks..." class="tb-field-input pb-input pb-input-compact">' +
+                '<input type="text" data-tb-field="learned" data-tb-id="' + idEsc + '" value="' + UI.escapeHtml(block.learned || '') + '" class="tb-field-input pb-input pb-input-compact">' +
               '</label>' +
             '</div>' +
           '</div>'

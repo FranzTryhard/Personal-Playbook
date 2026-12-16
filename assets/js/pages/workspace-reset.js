@@ -11,45 +11,40 @@
 
   function render() {
     return (
-      UI.pageHeader({
-        eyebrow: 'Environment & Security',
-        title: 'Workspace Reset & Device Security',
-        subtitle: 'Before and after photos, clutter cleanup, device security. Never enter passwords here.',
-        actionsHtml: UI.badge('0 / 6 done', 'accent', 'ws-progress-badge')
-      }) +
+      '<div class="pb-embed-actions"><input id="ws-date" type="date" class="pb-input pb-input-compact w-auto" aria-label="Reset date"></div>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
+      '<section aria-label="Reset summary" class="pb-widgets pb-widgets-3">' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="green"><span class="material-symbols-outlined" aria-hidden="true">checklist</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Checklist</span><span id="ws-w-check" class="pb-widget-value">0 / 6</span><span class="pb-widget-sub">physical and security items</span></div></article>' +
+'<article class="pb-widget"><span class="pb-widget-ico" data-hue="cyan"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Notes written</span><span id="ws-w-notes" class="pb-widget-value">0 / 2</span><span class="pb-widget-sub">before and after</span></div></article>' +
+'<article class="pb-widget"><span class="pb-widget-ico" data-hue="amber"><span class="material-symbols-outlined" aria-hidden="true">timer</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Time spent</span><span id="ws-w-time" class="pb-widget-value">Not set</span><span class="pb-widget-sub">minutes for the reset</span></div></article>' +
+
+      '</section>' +
+
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'desk',
           title: 'Physical & Security Checklist',
-          subtitle: 'All 6 items from Sheet 7 of the tracker.',
-          rightHtml: '<input id="ws-date" type="date" class="pb-input pb-input-compact w-auto">'
+          subtitle: 'Never enter passwords here.'
         }) +
         '<div class="pb-progress-track"><div id="ws-progress-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
         '<div id="ws-checklist" class="flex flex-col gap-gutter-sm"></div>' +
       '</section>' +
 
-      '<section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">' +
-        '<article class="h-full pb-card flex flex-col gap-gutter-md">' +
-          UI.sectionHeader({
-            icon: 'photo_camera',
-            title: 'Before Reset',
-            rightHtml: UI.badge('Notes', 'neutral')
-          }) +
+      '<section class="pb-log-cols pb-cols-2">' +
+        '<article class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
+          UI.sectionHeader({ icon: 'photo_camera', title: 'Before Reset' }) +
           '<textarea id="ws-before" rows="4" placeholder="What distractions, clutter, or bottlenecks existed before?" class="pb-textarea"></textarea>' +
         '</article>' +
-
-        '<article class="h-full pb-card flex flex-col gap-gutter-md">' +
-          UI.sectionHeader({
-            icon: 'verified',
-            title: 'After Reset',
-            rightHtml: UI.badge('Notes', 'accent')
-          }) +
+        '<article class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
+          UI.sectionHeader({ icon: 'verified', title: 'After Reset' }) +
           '<textarea id="ws-after" rows="4" placeholder="How does the reset improve focus and starting friction?" class="pb-textarea"></textarea>' +
         '</article>' +
       '</section>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'photo_camera',
           title: 'Before and after photos',
@@ -58,20 +53,14 @@
         '<div id="ws-photo-widget" class="flex flex-col gap-gutter-md"></div>' +
       '</section>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
-        UI.sectionHeader({
-          icon: 'timer',
-          title: 'Reset details',
-          subtitle: 'How long it took and how you will keep it up.'
-        }) +
-        '<label class="flex flex-col gap-gutter-xs max-w-xs">' +
-          '<span class="font-label text-label-md pb-text">Time spent (minutes)</span>' +
-          '<input id="ws-duration" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g., 25" class="pb-input">' +
-        '</label>' +
-        '<label class="flex flex-col gap-gutter-xs">' +
-          '<span class="font-label text-label-md pb-text">Weekly reminder</span>' +
-          '<textarea id="ws-reminder" rows="3" placeholder="What will you do each week to keep the workspace reset, and when?" class="pb-textarea"></textarea>' +
-        '</label>' +
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
+        UI.sectionHeader({ icon: 'timer', title: 'Reset details' }) +
+        '<div class="pb-log-cols pb-cols-2">' +
+          '<label class="flex flex-col gap-gutter-xs"><span class="pb-field-label">Time spent (minutes)</span>' +
+            '<input id="ws-duration" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g., 25" class="pb-input"></label>' +
+          '<label class="flex flex-col gap-gutter-xs"><span class="pb-field-label">Weekly reminder</span>' +
+            '<textarea id="ws-reminder" rows="2" placeholder="What will you do each week to keep the workspace reset, and when?" class="pb-textarea"></textarea></label>' +
+        '</div>' +
       '</section>'
     );
   }
@@ -82,7 +71,9 @@
     var listEl = root.querySelector('#ws-checklist');
     var beforeEl = root.querySelector('#ws-before');
     var afterEl = root.querySelector('#ws-after');
-    var badgeEl = root.querySelector('#ws-progress-badge');
+    var wCheck = root.querySelector('#ws-w-check');
+    var wNotes = root.querySelector('#ws-w-notes');
+    var wTime = root.querySelector('#ws-w-time');
     var barEl = root.querySelector('#ws-progress-bar');
 
     dateEl.value = ws.resetDate || '2026-12-16';
@@ -98,6 +89,7 @@
     durationEl.addEventListener('input', function () {
       rd.resetDurationMinutes = durationEl.value;
       Store.saveState(state);
+      updateWidgets();
     });
     reminderEl.addEventListener('input', function () {
       rd.weeklyReminder = reminderEl.value;
@@ -109,13 +101,18 @@
       Sub.photoWidget.mount(root.querySelector('#ws-photo-widget'), { mode: 'manage' });
     }
 
+    function updateWidgets() {
+      var n = [ws.beforeNotes, ws.afterNotes].filter(function (t) { return String(t || '').trim(); }).length;
+      if (wNotes) wNotes.textContent = n + ' / 2';
+      var m = String(rd.resetDurationMinutes || '').trim();
+      if (wTime) wTime.textContent = m ? m + ' min' : 'Not set';
+    }
+
     function renderChecklist() {
+      updateWidgets();
       var doneCount = ws.checklist.filter(function (item) { return item.done; }).length;
       var pct = ws.checklist.length > 0 ? Math.round((doneCount / ws.checklist.length) * 100) : 0;
-      badgeEl.textContent = doneCount + ' / ' + ws.checklist.length + ' done';
-      badgeEl.className = doneCount === ws.checklist.length
-        ? 'pb-badge pb-badge-success tabular-nums shrink-0'
-        : 'pb-badge pb-badge-accent tabular-nums shrink-0';
+      if (wCheck) wCheck.textContent = doneCount + ' / ' + ws.checklist.length;
       if (barEl) barEl.style.width = pct + '%';
 
       listEl.innerHTML = ws.checklist.map(function (item) {
@@ -154,6 +151,7 @@
       pair[0].addEventListener('input', function () {
         ws[pair[1]] = pair[0].value;
         Store.saveState(state);
+        updateWidgets();
       });
     });
 
