@@ -28,7 +28,7 @@
         actionsHtml: actionsHtml
       }) +
 
-      '<section class="pb-card flex flex-col gap-gutter-sm">' +
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         '<label class="flex flex-col gap-gutter-xs max-w-md">' +
           '<span class="font-label text-label-md pb-text">Your name</span>' +
           '<span class="font-body text-body-sm pb-text-muted">Shown on the submission report and used in the PDF file names.</span>' +

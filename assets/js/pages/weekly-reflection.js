@@ -17,26 +17,28 @@
       '</label>';
 
     return (
-      UI.pageHeader({
-        eyebrow: 'Reflection · Day 7',
-        title: 'End-of-Week Reflection',
-        subtitle: 'Answer the three course questions (Dec 18) in 2–3 sentences each.',
-        actionsHtml: toggleHtml
-      }) +
+      '<div class="pb-embed-actions">' + toggleHtml + '</div>' +
 
-      '<div class="pb-highlight-panel flex flex-wrap items-center justify-between gap-gutter-md">' +
-        '<div class="flex items-center gap-gutter-sm min-w-0">' +
-          '<span class="material-symbols-outlined text-[18px] pb-text-primary shrink-0" aria-hidden="true">info</span>' +
-          '<span class="font-body text-body-sm pb-text">' +
-            'Paste the exact wording of your 3 instructor reflection questions below—do not invent or substitute questions.' +
-          '</span>' +
-        '</div>' +
-        UI.badge('0 / 3 answered', 'accent', 'wr-progress-badge') +
+      '<section aria-label="Reflection summary" class="pb-widgets pb-widgets-3">' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="violet"><span class="material-symbols-outlined" aria-hidden="true">quiz</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Answered</span><span id="wr-w-answered" class="pb-widget-value">0 / 3</span><span class="pb-widget-sub">of the course questions</span></div></article>' +
+'<article class="pb-widget"><span class="pb-widget-ico" data-hue="green"><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Carry-forward</span><span id="wr-w-next" class="pb-widget-value">Empty</span><span class="pb-widget-sub">commitments after Dec 19</span></div></article>' +
+'<article class="pb-widget"><span class="pb-widget-ico" data-hue="cyan"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Reflection</span><span id="wr-w-done" class="pb-widget-value">Pending</span><span class="pb-widget-sub">due Dec 18</span></div></article>' +
+
+      '</section>' +
+
+      '<div class="pb-highlight-panel flex items-center gap-gutter-sm min-w-0">' +
+        '<span class="material-symbols-outlined text-[18px] pb-text-primary shrink-0" aria-hidden="true">info</span>' +
+        '<span class="font-body text-body-sm pb-text">' +
+          'Paste the exact wording of your 3 instructor reflection questions below. Do not invent or substitute questions. Answer each in 2–3 sentences.' +
+        '</span>' +
       '</div>' +
 
-      '<section id="wr-questions-list" class="flex flex-col gap-gutter-lg"></section>' +
+      '<section id="wr-questions-list" class="pb-log-cols"></section>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'arrow_forward',
           title: 'Carry-Forward Commitments',
@@ -50,7 +52,9 @@
   function mount(root, state) {
     var wr = state.weeklyReflection;
     var questionsContainer = root.querySelector('#wr-questions-list');
-    var progressBadge = root.querySelector('#wr-progress-badge');
+    var wAnswered = root.querySelector('#wr-w-answered');
+    var wNext = root.querySelector('#wr-w-next');
+    var wDone = root.querySelector('#wr-w-done');
     var nextEl = root.querySelector('#wr-next');
     var completedEl = root.querySelector('#wr-completed');
 
@@ -66,12 +70,9 @@
       var answered = wr.questions.filter(function (q) {
         return q.question.trim() && q.answer.trim();
       }).length;
-      if (progressBadge) {
-        progressBadge.textContent = answered + ' / ' + wr.questions.length + ' answered';
-        progressBadge.className = answered === wr.questions.length
-          ? 'pb-badge pb-badge-success tabular-nums shrink-0'
-          : 'pb-badge pb-badge-accent tabular-nums shrink-0';
-      }
+      if (wAnswered) wAnswered.textContent = answered + ' / ' + wr.questions.length;
+      if (wNext) wNext.textContent = (wr.nextWeekCommitments || '').trim() ? 'Written' : 'Empty';
+      if (wDone) wDone.textContent = wr.completed ? 'Complete' : 'Pending';
     }
 
     function renderQuestions() {
@@ -79,13 +80,13 @@
         var sentenceCount = countSentences(item.answer);
         var sentBadgeCls = (sentenceCount >= 2 && sentenceCount <= 3) ? 'pb-badge-success' : 'pb-badge-neutral';
         return (
-          '<article class="pb-card flex flex-col gap-gutter-md">' +
+          '<article class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
             '<header class="pb-card-header">' +
               '<div class="flex items-center gap-gutter-sm">' +
                 '<span class="pb-step-num" aria-hidden="true">' + (idx + 1) + '</span>' +
-                '<h2 class="font-headline text-headline-md pb-text">Reflection Question ' + (idx + 1) + '</h2>' +
+                '<h2 class="font-headline text-headline-md pb-text">Question ' + (idx + 1) + '</h2>' +
               '</div>' +
-              '<span data-wr-sent="' + idx + '" class="pb-badge ' + sentBadgeCls + ' tabular-nums">' + sentenceCount + ' sentence(s) · target 2–3</span>' +
+              '<span data-wr-sent="' + idx + '" class="pb-badge ' + sentBadgeCls + ' tabular-nums">' + sentenceCount + ' sentence(s)</span>' +
             '</header>' +
             '<label class="flex flex-col gap-gutter-xs">' +
               '<span class="font-label text-label-md pb-text">Question (paste exact wording)</span>' +
@@ -115,7 +116,7 @@
           var sentLabel = questionsContainer.querySelector('[data-wr-sent="' + idx + '"]');
           if (sentLabel) {
             var count = countSentences(e.target.value);
-            sentLabel.textContent = count + ' sentence(s) · target 2–3';
+            sentLabel.textContent = count + ' sentence(s)';
             sentLabel.className = 'pb-badge ' + ((count >= 2 && count <= 3) ? 'pb-badge-success' : 'pb-badge-neutral') + ' tabular-nums';
           }
         }
@@ -128,11 +129,13 @@
     nextEl.addEventListener('input', function () {
       wr.nextWeekCommitments = nextEl.value;
       Store.saveState(state);
+      updateProgressBadge();
     });
 
     completedEl.checked = Boolean(wr.completed);
     completedEl.addEventListener('change', function () {
       wr.completed = completedEl.checked;
+      updateProgressBadge();
       if (wr.completed) {
         Store.addActivity(state, 'Completed 3-question weekly reflection', 'reflection');
         UI.showToast('Weekly reflection marked complete.');

@@ -18,7 +18,7 @@
       }) +
 
       '<section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">' +
-        '<article class="h-full pb-card flex flex-col justify-between gap-gutter-md">' +
+        '<article class="h-full pb-card pb-card-slim flex flex-col justify-between gap-gutter-md">' +
           '<div class="flex flex-col gap-gutter-md">' +
             UI.sectionHeader({
               icon: 'download',
@@ -34,7 +34,7 @@
           '</button>' +
         '</article>' +
 
-        '<article class="h-full pb-card flex flex-col justify-between gap-gutter-md">' +
+        '<article class="h-full pb-card pb-card-slim flex flex-col justify-between gap-gutter-md">' +
           '<div class="flex flex-col gap-gutter-md">' +
             UI.sectionHeader({
               icon: 'upload',

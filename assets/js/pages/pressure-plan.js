@@ -19,49 +19,46 @@
       '</button>';
 
     return (
-      UI.pageHeader({
-        eyebrow: 'Pressure Plan',
-        title: 'Pressure Management Plan',
-        subtitle: 'Your 3-step routine and your Day 5 practice.',
-        actionsHtml: timerBtnHtml
-      }) +
+      '<div class="pb-embed-actions">' + timerBtnHtml + '</div>' +
 
-      '<section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-start">' +
-        '<article class="pb-card flex flex-col gap-gutter-md">' +
-          UI.sectionHeader({
-            icon: 'self_improvement',
-            title: '3-Step Step-Back Routine',
-            subtitle: 'Shown in Quick Access on the Dashboard.',
-            rightHtml: UI.badge('Live Sync', 'accent')
-          }) +
-          '<div id="pressure-steps-form" class="flex flex-col gap-gutter-md"></div>' +
+      '<section aria-label="Step-back summary" class="pb-widgets pb-widgets-3">' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="violet"><span class="material-symbols-outlined" aria-hidden="true">self_improvement</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Routine steps</span><span id="pp-w-steps" class="pb-widget-value">0 / 3</span><span class="pb-widget-sub">titled and described</span></div></article>' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="amber"><span class="material-symbols-outlined" aria-hidden="true">warning</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Warning triggers</span><span id="pp-w-triggers" class="pb-widget-value">0</span><span class="pb-widget-sub">listed</span></div></article>' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="pink"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Day 5 practice</span><span id="pp-w-practice" class="pb-widget-value">Pending</span><span class="pb-widget-sub">Dec 16</span></div></article>' +
+      '</section>' +
+
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
+        UI.sectionHeader({
+          icon: 'self_improvement',
+          title: '3-step routine',
+          rightHtml: UI.badge('Live sync', 'accent')
+        }) +
+        '<div id="pressure-steps-form" class="pb-steps-row"></div>' +
+      '</section>' +
+
+      '<section class="pb-log-cols pb-cols-2">' +
+        '<article class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
+          UI.sectionHeader({ icon: 'warning', title: 'Early warning triggers' }) +
+          '<label class="flex flex-col gap-gutter-xs">' +
+            '<span class="pb-field-label">One trigger per line</span>' +
+            '<textarea id="pressure-triggers" rows="3" class="pb-textarea"></textarea>' +
+          '</label>' +
         '</article>' +
 
-        '<div class="flex flex-col gap-gutter-lg">' +
-          '<article class="pb-card flex flex-col gap-gutter-md">' +
-            UI.sectionHeader({
-              icon: 'warning',
-              title: 'Early Warning Triggers',
-              subtitle: 'Spot the cue early.'
-            }) +
-            '<label class="flex flex-col gap-gutter-xs">' +
-              '<span class="font-label text-label-md pb-text-muted">One trigger per line</span>' +
-              '<textarea id="pressure-triggers" rows="4" class="pb-textarea"></textarea>' +
-            '</label>' +
-          '</article>' +
-
-          '<article class="pb-card flex flex-col gap-gutter-md">' +
-            UI.sectionHeader({
-              icon: 'edit_note',
-              title: 'Practice Log (Day 5 · Dec 16)',
-              rightHtml: UI.badge('Pending', 'neutral', 'pressure-practice-badge')
-            }) +
-            '<label class="flex flex-col gap-gutter-xs">' +
-              '<span class="font-label text-label-md pb-text-muted">When did you apply the routine and what changed?</span>' +
-              '<textarea id="pressure-practice-log" rows="4" placeholder="Describe a moment you felt overwhelmed and used your step-back routine..." class="pb-textarea"></textarea>' +
-            '</label>' +
-          '</article>' +
-        '</div>' +
+        '<article class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
+          UI.sectionHeader({
+            icon: 'edit_note',
+            title: 'Practice log (Day 5 · Dec 16)',
+            rightHtml: UI.badge('Pending', 'neutral', 'pressure-practice-badge')
+          }) +
+          '<label class="flex flex-col gap-gutter-xs">' +
+            '<span class="pb-field-label">When did you use it, and what changed?</span>' +
+            '<textarea id="pressure-practice-log" rows="3" placeholder="A moment you felt overwhelmed and stepped back..." class="pb-textarea"></textarea>' +
+          '</label>' +
+        '</article>' +
       '</section>'
     );
   }
@@ -75,7 +72,18 @@
     var timerBtn = root.querySelector('#pressure-timer-btn');
     var timerLabel = root.querySelector('#pressure-timer-label');
 
+    function updateWidgets() {
+      var filled = (pp.steps || []).filter(function (st) { return (st.title || '').trim() && (st.detail || '').trim(); }).length;
+      var wSteps = root.querySelector('#pp-w-steps');
+      var wTrig = root.querySelector('#pp-w-triggers');
+      var wPrac = root.querySelector('#pp-w-practice');
+      if (wSteps) wSteps.textContent = filled + ' / ' + (pp.steps || []).length;
+      if (wTrig) wTrig.textContent = String((pp.triggers || []).length);
+      if (wPrac) wPrac.textContent = (pp.practiceLog || '').trim() ? 'Logged' : 'Pending';
+    }
+
     function updatePracticeBadge() {
+      updateWidgets();
       if (!practiceBadge) return;
       var logged = Boolean((pp.practiceLog || '').trim());
       practiceBadge.textContent = logged ? 'Logged' : 'Pending';
@@ -91,12 +99,12 @@
               '<span class="font-label text-label-md pb-text">Step ' + (idx + 1) + '</span>' +
             '</div>' +
             '<label class="flex flex-col gap-gutter-xs">' +
-              '<span class="font-label text-label-sm pb-text-muted">Title</span>' +
+              '<span class="pb-field-label">Title</span>' +
               '<input type="text" data-step-title="' + idx + '" value="' + UI.escapeHtml(step.title) + '" class="step-title-input pb-input pb-input-compact font-label">' +
             '</label>' +
             '<label class="flex flex-col gap-gutter-xs">' +
-              '<span class="font-label text-label-sm pb-text-muted">Action detail</span>' +
-              '<textarea rows="2" data-step-detail="' + idx + '" class="step-detail-input pb-textarea pb-input-compact">' + UI.escapeHtml(step.detail) + '</textarea>' +
+              '<span class="pb-field-label">Action detail</span>' +
+              '<textarea rows="3" data-step-detail="' + idx + '" class="step-detail-input pb-textarea pb-input-compact">' + UI.escapeHtml(step.detail) + '</textarea>' +
             '</label>' +
           '</div>'
         );
@@ -113,12 +121,14 @@
         if (pp.steps[idx]) {
           pp.steps[idx].title = e.target.value;
           Store.saveState(state);
+          updateWidgets();
         }
       } else if (e.target.classList.contains('step-detail-input')) {
         var idxD = parseInt(e.target.getAttribute('data-step-detail'), 10);
         if (pp.steps[idxD]) {
           pp.steps[idxD].detail = e.target.value;
           Store.saveState(state);
+          updateWidgets();
         }
       }
     });
@@ -126,6 +136,7 @@
     triggersEl.addEventListener('input', function () {
       pp.triggers = triggersEl.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
       Store.saveState(state);
+      updateWidgets();
     });
 
     practiceEl.addEventListener('input', function () {

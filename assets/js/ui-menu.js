@@ -251,7 +251,7 @@
 
   function enhance() {
     pending = false;
-    Array.prototype.forEach.call(document.querySelectorAll('#view-root select:not([data-pb-enhanced]):not([data-native])'), function (sel) {
+    Array.prototype.forEach.call(document.querySelectorAll('#view-root select:not([data-pb-enhanced]):not([data-native]), #app-sidebar select:not([data-pb-enhanced]):not([data-native])'), function (sel) {
       sel.setAttribute('data-pb-enhanced', '1');
       var wrap = sel.hasAttribute('data-pb-segmented') ? buildSegmented(sel) : buildFloating(sel);
       sel.classList.add('pb-native-hidden');
@@ -275,6 +275,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     enhance();
     new MutationObserver(soon).observe(document.getElementById('view-root') || document.body, { childList: true, subtree: true });
+    var shellNav = document.getElementById('app-shell-nav');
+    if (shellNav) new MutationObserver(soon).observe(shellNav, { childList: true });
   });
 
   global.PlaybookMenu = { enhance: enhance };

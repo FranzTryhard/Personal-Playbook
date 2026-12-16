@@ -74,6 +74,28 @@
     var bar = document.getElementById('side-progress-bar');
     if (cnt) cnt.textContent = result.complete + ' / ' + result.total;
     if (bar) bar.style.width = result.pct + '%';
+    var nextEl = document.getElementById('side-next');
+    if (nextEl) {
+      var firstOpen = result.items.filter(function (it) { return it.status !== 'complete'; })[0];
+      var t = firstOpen ? firstOpen.label : 'All criteria complete';
+      if (nextEl.textContent !== t) nextEl.textContent = t;
+    }
+    var openBadge = document.getElementById('side-open-count');
+    if (openBadge) {
+      var open = result.total - result.complete;
+      openBadge.hidden = open <= 0;
+      if (openBadge.textContent !== String(open)) openBadge.textContent = String(open);
+    }
+    var nameEl = document.getElementById('side-name');
+    if (nameEl) {
+      var st = global.PlaybookStore.loadState();
+      var nm = ((st.finalSubmission && st.finalSubmission.reportDetails && st.finalSubmission.reportDetails.studentName) || '').trim();
+      var label = nm || 'Add your name';
+      if (nameEl.textContent !== label) nameEl.textContent = label;
+      var av = document.getElementById('side-avatar');
+      var initials = nm ? nm.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') : 'PB';
+      if (av && av.textContent !== initials) av.textContent = initials;
+    }
     var Router = global.PlaybookRouter;
     var byRoute = {};
     var byNav = {};

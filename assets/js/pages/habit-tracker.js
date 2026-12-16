@@ -18,40 +18,24 @@
 
   function render() {
     return (
-      UI.pageHeader({
-        eyebrow: 'Pressure Plan · Habit Cut',
-        title: 'Habit Cut Tracker',
-        subtitle: 'One habit to cut, one replacement, all week.',
-        actionsHtml: UI.badge('0 / 7 days logged', 'accent', 'habit-summary-badge')
-      }) +
-
-      '<section aria-label="Habit tracking metrics" class="pb-card pb-habit-stats">' +
-        '<div class="pb-habit-stat">' +
-          '<span class="font-label text-label-md pb-text-muted">Days logged</span>' +
-          '<span id="habit-stat-logged" class="pb-stat-value">0 / 7</span>' +
-          '<span class="font-body text-body-sm pb-text-muted tabular-nums">Dec 12 – Dec 18</span>' +
-        '</div>' +
-        '<div class="pb-habit-stat">' +
-          '<span class="font-label text-label-md pb-text-muted">On-track rate</span>' +
-          '<span id="habit-success-rate" class="pb-stat-value">0%</span>' +
-          '<div class="pb-progress-track"><div id="habit-rate-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
-        '</div>' +
-        '<div class="pb-habit-stat">' +
-          '<span class="font-label text-label-md pb-text-muted">Total time lost</span>' +
-          '<span id="habit-time-lost-total" class="pb-stat-value">0 min</span>' +
-          '<span class="font-body text-body-sm pb-text-muted">Across logged slips</span>' +
-        '</div>' +
+      '<section aria-label="Habit tracking metrics" class="pb-widgets pb-widgets-3">' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="cyan"><span class="material-symbols-outlined" aria-hidden="true">event_available</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Days logged</span><span id="habit-stat-logged" class="pb-widget-value">0 / 7</span><span class="pb-widget-sub">Dec 12 – Dec 18</span></div></article>' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="green"><span class="material-symbols-outlined" aria-hidden="true">trending_up</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">On-track rate</span><span id="habit-success-rate" class="pb-widget-value">0%</span>' +
+          '<div class="pb-progress-track pb-widget-bar"><div id="habit-rate-bar" class="pb-progress-fill" style="width: 0%;"></div></div></div></article>' +
+        '<article class="pb-widget"><span class="pb-widget-ico" data-hue="amber"><span class="material-symbols-outlined" aria-hidden="true">timer</span></span>' +
+          '<div class="pb-widget-body"><span class="pb-widget-label">Total time lost</span><span id="habit-time-lost-total" class="pb-widget-value">0 min</span><span class="pb-widget-sub">Across logged slips</span></div></article>' +
       '</section>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'tune',
-          title: 'Habit to Reduce & Replacement Action',
-          subtitle: 'Your trigger and your replacement.',
+          title: 'Habit & replacement',
           rightHtml: '<button id="habit-setup-toggle" type="button" class="pb-btn-secondary pb-btn-sm hidden">Edit</button>'
         }) +
         '<div id="habit-setup-summary" class="pb-habit-summary hidden"></div>' +
-        '<div id="habit-setup-fields" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">' +
+        '<div id="habit-setup-fields" class="pb-fields-4">' +
           '<label class="flex flex-col gap-gutter-xs">' +
             '<span class="font-label text-label-md pb-text">Habit to reduce</span>' +
             '<input id="habit-name" type="text" class="pb-input">' +
@@ -71,11 +55,10 @@
         '</div>' +
       '</section>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'list_alt',
-          title: '7-Day Habit Cut Log (Dec 12–18)',
-          subtitle: 'Slips, minutes lost, replacement used.'
+          title: '7-Day Habit Cut Log (Dec 12–18)'
         }) +
         '<div class="pb-habit-scroll">' +
           '<div class="pb-habit-grid pb-habit-head" aria-hidden="true">' +

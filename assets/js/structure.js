@@ -8,21 +8,21 @@
 
   C.define({
     id: 'today',
-    eyebrow: 'Today',
     title: 'Today',
-    subtitle: 'Your progress at a glance, then log the day.',
     layout: 'stack',
+    bare: true,
+    actions: function () { return '<div id="next-up" aria-label="Next up"></div>'; },
     parts: [
       { route: 'dashboard', label: 'Overview' },
-      { route: 'daily-tracker', label: 'Daily log' }
+      { route: 'daily-tracker', label: 'Daily log' },
+      { route: 'dashboard-more', label: 'More' }
     ]
   });
 
   C.define({
     id: 'pressure-plan',
-    eyebrow: 'Pressure Plan',
     title: 'Pressure Plan',
-    subtitle: 'Cut a habit, protect your time, and plan how you step back under pressure.',
+    subtitle: 'Cut a habit, protect your time, step back under pressure.',
     layout: 'tabs',
     parts: [
       { route: 'habit-tracker', label: 'Habit cut' },
@@ -33,7 +33,6 @@
 
   C.define({
     id: 'week-tasks',
-    eyebrow: 'This week',
     title: 'Week Tasks',
     subtitle: 'The three one-off tasks for the week.',
     layout: 'tabs',
@@ -46,7 +45,6 @@
 
   C.define({
     id: 'setup',
-    eyebrow: 'Setup',
     title: 'Setup & Backup',
     subtitle: 'Your pillars, plus export, import and reset for your data.',
     layout: 'tabs',

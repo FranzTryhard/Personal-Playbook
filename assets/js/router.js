@@ -49,7 +49,7 @@
     }
 
     activePageId = routeId;
-    document.title = page.title + ' — Personal Playbook';
+    document.title = page.title + ' — Playbook';
 
     if (global.PlaybookUI) {
       global.PlaybookUI.setActiveNav(page.nav || routeId);

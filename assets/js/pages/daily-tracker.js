@@ -11,102 +11,51 @@
 
   function render() {
     return (
-      UI.pageHeader({
-        eyebrow: 'Daily log',
-        title: '7-Day Tracker',
-        subtitle: 'Log your day.',
-        actionsHtml: UI.badge('0% complete', 'accent', 'daily-overall-badge')
-      }) +
+      '<nav aria-label="Tracking Days" id="day-tabs" class="pb-days"></nav>' +
+      '<p class="pb-day-line"><span class="material-symbols-outlined" aria-hidden="true">flag</span><span id="selected-day-heading">Day 1 — Dec 12</span></p>' +
 
-      '<section aria-label="Daily tracker summary" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">' +
-        UI.statCard({
-          label: 'Pillars',
-          icon: 'check_circle',
-          value: '0 / 4',
-          valueId: 'daily-stat-pillars',
-          subtext: 'checked today',
-          subId: 'daily-stat-pillars-sub'
-        }) +
-        UI.statCard({
-          label: 'MITs',
-          icon: 'checklist',
-          value: '0 / 3',
-          valueId: 'daily-stat-mits',
-          subtext: 'done today'
-        }) +
-        UI.statCard({
-          label: '7-day progress',
-          icon: 'donut_large',
-          value: '0%',
-          valueId: 'daily-stat-overall',
-          progressHtml: '<div class="pb-progress-track"><div id="daily-stat-bar" class="pb-progress-fill" style="width: 0%;"></div></div>',
-          subtext: '0 / 28 total check-ins',
-          subId: 'daily-stat-overall-sub'
-        }) +
-      '</section>' +
-
-      '<nav aria-label="Tracking Days" id="day-tabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-gutter-sm"></nav>' +
-
-      '<section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-start">' +
-        '<article class="pb-card flex flex-col gap-gutter-md">' +
-          '<header class="pb-card-header">' +
-            '<div class="flex flex-col gap-gutter-xs">' +
-              '<div class="flex items-center gap-gutter-sm">' +
-                '<span class="material-symbols-outlined text-[20px] pb-text-primary" aria-hidden="true">check_circle</span>' +
-                '<h2 id="selected-day-heading" class="font-headline text-headline-md pb-text">Day 1 — Dec 12</h2>' +
-              '</div>' +
-            '</div>' +
+      '<section class="pb-log-cols">' +
+        '<article class="pb-card pb-col-card">' +
+          '<header class="pb-col-head">' +
+            '<span class="pb-col-title"><span class="pb-col-ico" data-hue="green"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span></span>Pillars</span>' +
             '<span id="day-pillars-count" class="pb-badge pb-badge-neutral tabular-nums">0 / 4</span>' +
           '</header>' +
-          '<div id="day-pillars-checklist" class="flex flex-col gap-gutter-sm"></div>' +
+          '<div id="day-pillars-checklist" class="pb-col-body"></div>' +
         '</article>' +
 
-        '<article class="pb-card flex flex-col gap-gutter-md">' +
-          '<header class="pb-card-header">' +
-            '<div class="flex flex-col gap-gutter-xs">' +
-              '<div class="flex items-center gap-gutter-sm">' +
-                '<span class="material-symbols-outlined text-[20px] pb-text-primary" aria-hidden="true">checklist</span>' +
-                '<h2 class="font-headline text-headline-md pb-text">Top 3 tasks (MITs)</h2>' +
-              '</div>' +
-            '</div>' +
+        '<article class="pb-card pb-col-card">' +
+          '<header class="pb-col-head">' +
+            '<span class="pb-col-title"><span class="pb-col-ico" data-hue="violet"><span class="material-symbols-outlined" aria-hidden="true">checklist</span></span>Top 3 tasks</span>' +
             '<span id="day-mits-count" class="pb-badge pb-badge-neutral tabular-nums">0 / 3</span>' +
           '</header>' +
-          '<div id="day-mits-list" class="flex flex-col gap-gutter-sm"></div>' +
+          '<div id="day-mits-list" class="pb-col-body"></div>' +
         '</article>' +
-      '</section>' +
 
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
-        UI.sectionHeader({
-          icon: 'edit_note',
-          title: 'Notes'
-        }) +
-        '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">' +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Obstacles</span>' +
-            '<textarea id="day-obstacles" rows="2" placeholder="What got in the way?" class="pb-textarea"></textarea>' +
-          '</label>' +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Wins</span>' +
-            '<textarea id="day-notes" rows="2" placeholder="What went well?" class="pb-textarea"></textarea>' +
-          '</label>' +
-        '</div>' +
-      '</section>' +
-
-      '<section class="pb-card flex flex-col gap-gutter-md">' +
-        UI.sectionHeader({
-          icon: 'menu_book',
-          title: 'Reading'
-        }) +
-        '<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">' +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Book title</span>' +
-            '<input id="reading-book" type="text" class="pb-input">' +
-          '</label>' +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Chapters read</span>' +
-            '<input id="reading-chapters" type="text" inputmode="numeric" placeholder="e.g., 4" class="pb-input">' +
-          '</label>' +
-        '</div>' +
+        '<article class="pb-card pb-col-card">' +
+          '<header class="pb-col-head">' +
+            '<span class="pb-col-title"><span class="pb-col-ico" data-hue="pink"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span></span>Notes</span>' +
+          '</header>' +
+          '<div class="pb-col-body">' +
+            '<label class="flex flex-col gap-gutter-xs">' +
+              '<span class="pb-field-label">Obstacles</span>' +
+              '<textarea id="day-obstacles" rows="2" placeholder="What got in the way?" class="pb-textarea"></textarea>' +
+            '</label>' +
+            '<label class="flex flex-col gap-gutter-xs">' +
+              '<span class="pb-field-label">Wins</span>' +
+              '<textarea id="day-notes" rows="2" placeholder="What went well?" class="pb-textarea"></textarea>' +
+            '</label>' +
+            '<div class="pb-reading">' +
+              '<label class="flex flex-col gap-gutter-xs">' +
+                '<span class="pb-field-label">Book</span>' +
+                '<input id="reading-book" type="text" placeholder="Title" class="pb-input pb-input-compact">' +
+              '</label>' +
+              '<label class="flex flex-col gap-gutter-xs">' +
+                '<span class="pb-field-label">Chapters</span>' +
+                '<input id="reading-chapters" type="text" inputmode="numeric" placeholder="e.g., 4" class="pb-input pb-input-compact">' +
+              '</label>' +
+            '</div>' +
+          '</div>' +
+        '</article>' +
       '</section>'
     );
   }
@@ -123,6 +72,7 @@
       });
     });
 
+    var openDesc = {};
     var selectedDay = state.currentDay >= 1 && state.currentDay <= 7 ? state.currentDay : 1;
 
     var tabsEl = root.querySelector('#day-tabs');
@@ -166,12 +116,13 @@
           return activePillars.some(function (p) { return p.id === id; });
         }).length;
         var isSelected = d === selectedDay;
-        var cls = isSelected ? 'pb-day-tab is-selected' : 'pb-day-tab';
+        var cls = isSelected ? 'pb-chip is-selected' : 'pb-chip';
 
         html +=
-          '<button type="button" data-day="' + d + '" class="day-tab-btn ' + cls + '">' +
-            '<span class="font-label text-label-md ' + (isSelected ? 'pb-text font-semibold' : 'pb-text') + '">Day ' + d + ' · ' + UI.escapeHtml(info.date) + '</span>' +
-            '<span class="font-body text-label-sm pb-text-muted tabular-nums">' + doneCount + '/' + activePillars.length + ' pillars</span>' +
+          '<button type="button" data-day="' + d + '" class="day-tab-btn ' + cls + '" title="' + doneCount + ' of ' + activePillars.length + ' pillars">' +
+            '<span class="pb-chip-day">Day ' + d + '</span>' +
+            '<span class="pb-chip-date">' + UI.escapeHtml(info.date) + '</span>' +
+            '<span class="pb-chip-count tabular-nums">' + doneCount + '/' + activePillars.length + '</span>' +
           '</button>';
       }
       tabsEl.innerHTML = html;
@@ -186,7 +137,7 @@
 
       var info = Store.DAY_SCHEDULE[selectedDay];
       var log = ensureDayLog(selectedDay);
-      headingEl.textContent = 'Day ' + selectedDay + ' — ' + info.date + ' (' + info.milestone + ')';
+      headingEl.textContent = 'Day ' + selectedDay + ' · ' + info.date + ' — ' + info.milestone;
 
       var activePillars = state.pillars.filter(function (p) { return p.active; });
       var completedCount = log.completedPillars.filter(function (id) {
@@ -207,15 +158,18 @@
       } else {
         pillarsListEl.innerHTML = activePillars.map(function (pillar) {
           var checked = log.completedPillars.indexOf(pillar.id) !== -1;
+          var more = openDesc[pillar.id];
           return (
-            '<label class="pb-row-card flex items-start gap-gutter-sm cursor-pointer">' +
-              '<input type="checkbox" class="pillar-check pb-checkbox mt-0.5" data-pillar-id="' + UI.escapeHtml(pillar.id) + '"' + (checked ? ' checked' : '') + '>' +
-              '<div class="flex flex-col gap-gutter-xs min-w-0">' +
-                '<span class="font-title text-title-sm pb-text">' + UI.escapeHtml(pillar.name) + '</span>' +
-                '<span class="font-body text-body-sm pb-text-muted">' + UI.escapeHtml(pillar.description) + '</span>' +
-                '<span class="font-label text-label-md pb-text-primary">' + UI.escapeHtml(pillar.target) + '</span>' +
-              '</div>' +
-            '</label>'
+            '<div class="pb-pillar">' +
+              '<label class="pb-pillar-main">' +
+                '<input type="checkbox" class="pillar-check pb-checkbox" data-pillar-id="' + UI.escapeHtml(pillar.id) + '"' + (checked ? ' checked' : '') + '>' +
+                '<span class="pb-pillar-text"><span class="pb-pillar-name">' + UI.escapeHtml(pillar.name) + '</span>' +
+                '<span class="pb-pillar-target">' + UI.escapeHtml(pillar.target) + '</span></span>' +
+              '</label>' +
+              '<button type="button" class="pb-pillar-more' + (more ? ' is-open' : '') + '" data-more="' + UI.escapeHtml(pillar.id) + '" aria-expanded="' + (more ? 'true' : 'false') + '" aria-label="Show description for ' + UI.escapeHtml(pillar.name) + '">' +
+                '<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>' +
+              '<p class="pb-pillar-desc"' + (more ? '' : ' hidden') + '>' + UI.escapeHtml(pillar.description) + '</p>' +
+            '</div>'
           );
         }).join('');
       }
@@ -227,7 +181,7 @@
 
       mitsListEl.innerHTML = log.mits.map(function (mit, idx) {
         return (
-          '<div class="pb-row-card flex items-center gap-gutter-sm">' +
+          '<div class="pb-mit">' +
             '<input type="checkbox" aria-label="Mark MIT ' + (idx + 1) + ' done" data-mit-check="' + idx + '" class="mit-check pb-checkbox"' + (mit.done ? ' checked' : '') + '>' +
             '<input type="text" data-mit-text="' + idx + '" value="' + UI.escapeHtml(mit.text) + '" placeholder="Priority task #' + (idx + 1) + '" class="mit-input pb-input pb-input-compact">' +
           '</div>'
@@ -248,6 +202,17 @@
       if (!btn) return;
       selectedDay = parseInt(btn.getAttribute('data-day'), 10) || 1;
       renderAll();
+    });
+
+    pillarsListEl.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-more]');
+      if (!btn) return;
+      var id = btn.getAttribute('data-more');
+      openDesc[id] = !openDesc[id];
+      var desc = btn.parentNode.querySelector('.pb-pillar-desc');
+      if (desc) desc.hidden = !openDesc[id];
+      btn.classList.toggle('is-open', openDesc[id]);
+      btn.setAttribute('aria-expanded', openDesc[id] ? 'true' : 'false');
     });
 
     pillarsListEl.addEventListener('change', function (e) {
