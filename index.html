@@ -18,8 +18,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/motion.css">
 </head>
 <body class="font-body antialiased">
+  <div id="pb-loader" aria-hidden="true">
+    <div class="pb-loader-inner">
+      <img src="assets/img/logo.png" alt="" class="pb-loader-logo">
+      <div class="pb-loader-name">PLAYBOOK</div>
+      <div class="pb-loader-bar"><span></span></div>
+    </div>
+  </div>
+  <script>try { if (sessionStorage.getItem('pb_seen')) document.getElementById('pb-loader').remove(); } catch (e) {}</script>
   <div class="app-shell min-h-screen flex flex-col lg:flex-row">
     <div id="app-shell-nav" class="contents"></div>
 
@@ -66,6 +75,7 @@
   <script src="assets/js/polish.js"></script>
   <script src="assets/js/ui-menu.js"></script>
   <script src="assets/js/ui-date.js"></script>
+  <script src="assets/js/motion.js"></script>
 
   <script>
     window.PlaybookRouter.start();
