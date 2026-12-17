@@ -243,7 +243,7 @@
       '<div id="mobile-nav-backdrop" class="hidden fixed inset-0 pb-modal-backdrop z-40 lg:hidden"></div>' +
 
       '<!-- Persistent Left Sidebar -->' +
-      '<aside id="app-sidebar" class="hidden lg:flex fixed lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto inset-y-0 left-0 z-50 w-60 shrink-0 flex-col justify-between p-gutter-md">' +
+      '<aside id="app-sidebar" class="hidden lg:flex fixed lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto inset-y-0 left-0 z-50 w-[264px] shrink-0 flex-col justify-between p-gutter-md">' +
         '<div class="flex flex-col gap-gutter-md">' +
           '<div class="flex items-center justify-between px-gutter-xs pt-gutter-xs">' +
             '<a href="#/today" class="pb-brand-row" title="Personal Playbook, Dec 11 – Dec 19, 2026">' +
