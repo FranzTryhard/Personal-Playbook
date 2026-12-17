@@ -2375,3 +2375,13 @@ textarea::placeholder {
   .pb-fields-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pb-steps-row, .pb-log-cols.pb-cols-2 { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Sidebar text room */
+#app-sidebar .pb-nav-link { position: relative; }
+/* The "area complete" check becomes a small badge on the icon tile, so the label keeps its space. */
+#app-sidebar .pb-nav-mark { position: absolute; left: 30px; top: 2px; order: 0; font-size: 14px; line-height: 1; background: #212121; border-radius: 50%; }
+#app-sidebar .pb-nav-text { overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.25; }
+#app-sidebar .pb-sub-link { white-space: normal; line-height: 1.25; }
+.pb-focus-title { -webkit-line-clamp: 3; }
+/* The earlier `#app-sidebar { width: 15rem }` rule beats the Tailwind class, so set the width here. */
+#app-sidebar { width: 264px; }
