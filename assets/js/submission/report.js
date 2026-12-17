@@ -32,6 +32,13 @@
   var REPLACEMENT = { pending: 'Not logged', yes: 'Yes', no: 'No' };
 
   function str(v) { return String(v == null ? '' : v).trim(); }
+  // Saved times are "HH:MM"; print them in the browser's own time format, like the time picker.
+  function fmtTime(v) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(v || ''));
+    if (!m) return String(v || '');
+    var d = new Date(2000, 0, 1, parseInt(m[1], 10), parseInt(m[2], 10));
+    try { return d.toLocaleTimeString([], { hour: new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12 ? 'numeric' : '2-digit', minute: '2-digit' }); } catch (e) { return String(v); }
+  }
   function or(v, fallback) { return str(v) || fallback || NOT_RECORDED; }
 
   function formatIsoDate(iso) {
@@ -270,7 +277,7 @@
         ['Time', 'Planned activity', 'Actual activity', 'Difference / what I learned'],
         m.timeBlocks.blocks.map(function (x) {
           var diff = [str(x.difference), str(x.learned)].filter(Boolean).join(' | ');
-          return [x.start + ' - ' + x.end, or(x.activity), or(x.actualActivity), diff || NOT_RECORDED];
+          return [fmtTime(x.start) + ' - ' + fmtTime(x.end), or(x.activity), or(x.actualActivity), diff || NOT_RECORDED];
         }),
         [0.15, 0.28, 0.28, 0.29]
       ));

@@ -9,6 +9,14 @@
   var Router = window.PlaybookRouter;
   if (!Store || !UI || !Router) return;
 
+  // Saved times stay "HH:MM". Show them the way the time picker does (the browser's own format).
+  function fmtTime(v) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(v || ''));
+    if (!m) return String(v || '');
+    var d = new Date(2000, 0, 1, parseInt(m[1], 10), parseInt(m[2], 10));
+    try { return d.toLocaleTimeString([], { hour: new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12 ? 'numeric' : '2-digit', minute: '2-digit' }); } catch (e) { return String(v); }
+  }
+
   function render() {
     var daySelectHtml =
       '<div class="flex items-center gap-gutter-sm">' +
@@ -139,7 +147,7 @@
             '<div class="flex flex-wrap items-center justify-between gap-gutter-sm">' +
               '<div class="flex flex-wrap items-center gap-gutter-sm min-w-0">' +
                 '<input type="checkbox" data-tb-check="' + idEsc + '" class="tb-check pb-checkbox"' + (block.done ? ' checked' : '') + '>' +
-                '<span class="font-mono text-mono-md pb-text-primary tabular-nums shrink-0">' + UI.escapeHtml(block.start) + ' – ' + UI.escapeHtml(block.end) + '</span>' +
+                '<span class="font-mono text-mono-md pb-text-primary tabular-nums shrink-0">' + UI.escapeHtml(fmtTime(block.start)) + ' – ' + UI.escapeHtml(fmtTime(block.end)) + '</span>' +
                 '<span class="font-title text-title-sm pb-text ' + (block.done ? 'line-through opacity-70' : '') + '">' + UI.escapeHtml(block.activity) + '</span>' +
                 UI.badge(block.category, block.done ? 'success' : 'accent') +
               '</div>' +
