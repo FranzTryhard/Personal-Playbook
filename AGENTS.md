@@ -199,3 +199,12 @@ Goal: change structure and placement only. Pages, routes, data and logic stay as
 - Embedded pages (tabs inside Pressure Plan, Week Tasks, Setup) drop their own header and use `.pb-embed-actions` for right-aligned buttons. Do not re-add eyebrows or per-page badges that duplicate a widget.
 - Widgets count whatever is saved, so unedited starter text counts as filled. The Submission checklist is still the source of truth for "complete".
 - Planned vs Actual fields have no placeholders on purpose; the labels carry the meaning.
+
+## 17. Motion
+
+- All animation lives in `assets/css/motion.css` and `assets/js/motion.js`. Page files do not animate anything themselves. Never change saved data or logic from the motion code; it only adds classes, inline `--i` delays and a text tween.
+- Every animation must stop under `prefers-reduced-motion: reduce` (one block at the end of `motion.css` covers it; add new rules there too).
+- Loader: markup is the first child of `<body>` in `index.html`. It is pointer-events none, hides itself by a CSS animation even if JS fails, and shows once per browser session (`sessionStorage` key `pb_seen`).
+- Entrance: after a route or tab change `motion.js` tags new widgets and cards with `.pb-in` once. Elements re-rendered by a save are not tagged, so typing never replays an animation. Cards below the first screen use `.pb-reveal` and fade in when scrolled to.
+- Widget numbers tween when their text changes (`.pb-widget-value`). They keep the same final text, so code that sets `textContent` keeps working; tests that read a widget right after an edit need to wait about 700ms.
+- Confetti runs only when a sidebar group gains its "area complete" check after the first 2 seconds on the page.
