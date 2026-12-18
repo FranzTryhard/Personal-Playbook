@@ -49,9 +49,13 @@
           UI.sectionHeader({ icon: 'content_copy', title: 'Copy a day\'s plan', subtitle: 'Copies times, activities and categories. Actual, difference and learned notes stay blank.' }) +
           '<div class="pb-copy-row">' +
             '<label class="flex flex-col gap-gutter-xs"><span class="pb-field-label">From</span><select id="tb-copy-from" class="pb-select pb-input-compact font-label">' + dayOptions() + '</select></label>' +
-            '<label class="flex flex-col gap-gutter-xs"><span class="pb-field-label">To</span><select id="tb-copy-to" class="pb-select pb-input-compact font-label">' + dayOptions() + '</select></label>' +
             '<label class="flex flex-col gap-gutter-xs"><span class="pb-field-label">If the day has blocks</span><select id="tb-copy-mode" class="pb-select pb-input-compact font-label"><option value="add">Add, skip matches</option><option value="replace">Replace them</option></select></label>' +
             '<div class="pb-copy-actions"><button id="tb-copy-go" type="button" class="pb-btn-primary pb-btn-sm">Copy plan</button><button id="tb-copy-cancel" type="button" class="pb-btn-secondary pb-btn-sm">Cancel</button></div>' +
+          '</div>' +
+          '<div class="flex flex-col gap-gutter-xs">' +
+            '<div class="flex items-center justify-between gap-gutter-sm"><span class="pb-field-label">To (pick one or more days)</span>' +
+              '<span class="flex gap-gutter-xs"><button id="tb-copy-all" type="button" class="pb-btn-secondary pb-btn-sm">All other days</button><button id="tb-copy-none" type="button" class="pb-btn-secondary pb-btn-sm">Clear</button></span></div>' +
+            '<div id="tb-copy-days" class="pb-daypick" role="group" aria-label="Days to copy to"></div>' +
           '</div>' +
           '<p id="tb-copy-note" class="font-body text-body-sm pb-text-muted" role="status"></p>' +
         '</section>' +
@@ -295,15 +299,18 @@
       }
     });
 
-    // ---- Copy a day's plan ----
+    // ---- Copy a day's plan to one or more days ----
     var copyToggle = root.querySelector('#tb-copy-toggle');
     var copyPanel = root.querySelector('#tb-copy-panel');
     var copyFrom = root.querySelector('#tb-copy-from');
-    var copyTo = root.querySelector('#tb-copy-to');
     var copyMode = root.querySelector('#tb-copy-mode');
+    var copyDays = root.querySelector('#tb-copy-days');
+    var copyAll = root.querySelector('#tb-copy-all');
+    var copyNone = root.querySelector('#tb-copy-none');
     var copyGo = root.querySelector('#tb-copy-go');
     var copyCancel = root.querySelector('#tb-copy-cancel');
     var copyNote = root.querySelector('#tb-copy-note');
+    var targets = [];
     var armed = false;
 
     function blocksOf(day) {
@@ -313,94 +320,129 @@
       return String(a.start) === String(b.start) && String(a.end) === String(b.end) &&
         String(a.activity || '').trim().toLowerCase() === String(b.activity || '').trim().toLowerCase();
     }
-    function setSelect(sel, value) {
-      sel.value = String(value);
-      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    function dayList(days) {
+      return (days.length === 1 ? 'Day ' : 'Days ') + days.join(', ');
     }
+    function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+    function fromDay() { return parseInt(copyFrom.value, 10); }
+
     function disarm() {
       armed = false;
       copyGo.textContent = 'Copy plan';
-      copyGo.className = 'pb-btn-primary pb-btn-sm';
+    }
+    function renderChips() {
+      var from = fromDay();
+      targets = targets.filter(function (d) { return d !== from; });
+      var html = '';
+      for (var d = 1; d <= 7; d++) {
+        var n = blocksOf(d).length;
+        var on = targets.indexOf(d) !== -1;
+        html += '<button type="button" class="pb-daychip" data-copy-day="' + d + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (d === from ? ' disabled' : '') + '>' +
+          '<span>Day ' + d + '</span><span class="pb-daychip-sub">' + (d === from ? 'source' : (n ? plural(n, 'block') : 'empty')) + '</span></button>';
+      }
+      copyDays.innerHTML = html;
     }
     function refreshCopyNote() {
-      var from = parseInt(copyFrom.value, 10), to = parseInt(copyTo.value, 10);
-      var src = blocksOf(from).length, dst = blocksOf(to).length;
-      var msg;
-      if (from === to) msg = 'Pick two different days.';
-      else if (!src) msg = 'Day ' + from + ' has no blocks to copy yet.';
-      else if (!dst) msg = src + ' block' + (src === 1 ? '' : 's') + ' will be copied to Day ' + to + '.';
-      else if (copyMode.value === 'replace') msg = 'Day ' + to + ' has ' + dst + ' block' + (dst === 1 ? '' : 's') + '. Replacing deletes them, including any actual, difference and learned notes you wrote.';
-      else msg = 'Day ' + to + ' already has ' + dst + ' block' + (dst === 1 ? '' : 's') + '. Only blocks that are not already there will be added.';
+      var from = fromDay();
+      var src = blocksOf(from).length;
+      var replace = copyMode.value === 'replace';
+      var withBlocks = targets.filter(function (d) { return blocksOf(d).length; });
+      var msg, warn = false;
+      if (!src) msg = 'Day ' + from + ' has no blocks to copy yet.';
+      else if (!targets.length) msg = 'Pick at least one day to copy to.';
+      else if (!withBlocks.length) msg = plural(src, 'block') + ' will be copied to ' + (targets.length === 1 ? 'Day ' + targets[0] : plural(targets.length, 'day')) + '.';
+      else if (replace) {
+        var total = withBlocks.reduce(function (n, d) { return n + blocksOf(d).length; }, 0);
+        msg = 'Replacing deletes ' + plural(total, 'block') + ' on ' + dayList(withBlocks) + ', including any actual, difference and learned notes you wrote.';
+        warn = true;
+      } else msg = dayList(withBlocks) + (withBlocks.length === 1 ? ' already has' : ' already have') + ' blocks. Only blocks that are not already there will be added.';
       copyNote.textContent = msg;
-      copyNote.className = 'font-body text-body-sm ' + ((copyMode.value === 'replace' && dst && src && from !== to) ? 'pb-text-warning' : 'pb-text-muted');
+      copyNote.className = 'font-body text-body-sm ' + (warn ? 'pb-text-warning' : 'pb-text-muted');
     }
+    function update() { disarm(); renderChips(); refreshCopyNote(); }
+
     function openCopy(open) {
       copyPanel.hidden = !open;
       copyToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open) {
         var cur = parseInt(daySelect.value, 10) || 4;
-        setSelect(copyFrom, cur);
-        setSelect(copyTo, cur < 7 ? cur + 1 : cur - 1);
-        disarm();
-        refreshCopyNote();
+        copyFrom.value = String(cur);
+        copyFrom.dispatchEvent(new Event('change', { bubbles: true }));
+        targets = cur < 7 ? [cur + 1] : [];
+        update();
       }
     }
     copyToggle.addEventListener('click', function () { openCopy(copyPanel.hidden); });
     copyCancel.addEventListener('click', function () { openCopy(false); });
-    [copyFrom, copyTo, copyMode].forEach(function (el) {
-      el.addEventListener('change', function () { disarm(); refreshCopyNote(); });
+    copyFrom.addEventListener('change', update);
+    copyMode.addEventListener('change', function () { disarm(); refreshCopyNote(); });
+    copyDays.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-copy-day]');
+      if (!btn || btn.disabled) return;
+      var d = parseInt(btn.getAttribute('data-copy-day'), 10);
+      var i = targets.indexOf(d);
+      if (i === -1) targets.push(d); else targets.splice(i, 1);
+      targets.sort(function (a, b) { return a - b; });
+      update();
     });
+    copyAll.addEventListener('click', function () {
+      targets = [1, 2, 3, 4, 5, 6, 7].filter(function (d) { return d !== fromDay(); });
+      update();
+    });
+    copyNone.addEventListener('click', function () { targets = []; update(); });
 
     copyGo.addEventListener('click', function () {
-      var from = parseInt(copyFrom.value, 10), to = parseInt(copyTo.value, 10);
+      var from = fromDay();
       var src = blocksOf(from).slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
-      if (from === to) { refreshCopyNote(); return; }
       if (!src.length) { UI.showToast('Day ' + from + ' has no blocks to copy.'); return; }
+      if (!targets.length) { refreshCopyNote(); return; }
       var replace = copyMode.value === 'replace';
-      var existing = blocksOf(to);
-      if (replace && existing.length && !armed) {
+      var withBlocks = targets.filter(function (d) { return blocksOf(d).length; });
+      if (replace && withBlocks.length && !armed) {
         armed = true;
-        copyGo.textContent = 'Yes, replace ' + existing.length + ' block' + (existing.length === 1 ? '' : 's');
-        copyGo.className = 'pb-btn-primary pb-btn-sm';
-        copyNote.textContent = 'This cannot be undone. Press the button again to delete Day ' + to + '\'s ' + existing.length + ' block' + (existing.length === 1 ? '' : 's') + ' and copy Day ' + from + '\'s plan.';
+        var total = withBlocks.reduce(function (n, d) { return n + blocksOf(d).length; }, 0);
+        copyGo.textContent = 'Yes, replace ' + plural(total, 'block');
+        copyNote.textContent = 'This cannot be undone. Press the button again to delete ' + plural(total, 'block') + ' on ' + dayList(withBlocks) + ' and copy Day ' + from + '\'s plan.';
         copyNote.className = 'font-body text-body-sm pb-text-warning';
         return;
       }
-      if (replace) {
-        tb.blocks = tb.blocks.filter(function (b) { return b.day !== to; });
-        existing = [];
-      }
-      var added = 0, skipped = 0;
-      src.forEach(function (b, i) {
-        if (!replace && existing.some(function (x) { return sameBlock(x, b); })) { skipped += 1; return; }
-        tb.blocks.push({
-          id: 'tb-' + Date.now() + '-c' + i,
-          day: to,
-          start: b.start,
-          end: b.end,
-          activity: b.activity,
-          category: b.category,
-          actualActivity: '',
-          difference: '',
-          learned: '',
-          done: false
+      var added = 0, skipped = 0, filled = [];
+      targets.forEach(function (to) {
+        if (replace) tb.blocks = tb.blocks.filter(function (b) { return b.day !== to; });
+        var existing = replace ? [] : blocksOf(to);
+        var addedHere = 0;
+        src.forEach(function (b, i) {
+          if (!replace && existing.some(function (x) { return sameBlock(x, b); })) { skipped += 1; return; }
+          tb.blocks.push({
+            id: 'tb-' + Date.now() + '-c' + to + '-' + i,
+            day: to,
+            start: b.start,
+            end: b.end,
+            activity: b.activity,
+            category: b.category,
+            actualActivity: '',
+            difference: '',
+            learned: '',
+            done: false
+          });
+          addedHere += 1;
         });
-        added += 1;
+        if (addedHere) { added += addedHere; filled.push(to); }
       });
       disarm();
       if (!added) {
         refreshCopyNote();
-        UI.showToast('Nothing new to copy. Day ' + to + ' already has these blocks.');
+        UI.showToast('Nothing new to copy. Those days already have these blocks.');
         return;
       }
-      Store.addActivity(state, 'Copied ' + added + ' time block' + (added === 1 ? '' : 's') + ' from Day ' + from + ' to Day ' + to, 'time-block');
-      tb.selectedDay = to;
-      daySelect.value = String(to);
-      daySelect.dispatchEvent(new Event('change', { bubbles: true }));
+      Store.addActivity(state, 'Copied time blocks from Day ' + from + ' to ' + dayList(filled), 'time-block');
       Store.saveState(state);
+      tb.selectedDay = filled[0];
+      daySelect.value = String(filled[0]);
+      daySelect.dispatchEvent(new Event('change', { bubbles: true }));
       renderBlocks();
       openCopy(false);
-      UI.showToast('Copied ' + added + ' block' + (added === 1 ? '' : 's') + ' from Day ' + from + ' to Day ' + to + (skipped ? ' (' + skipped + ' already there)' : '') + '.');
+      UI.showToast('Copied Day ' + from + '\'s plan to ' + dayList(filled) + ' (' + plural(added, 'block') + ')' + (skipped ? ', ' + skipped + ' already there' : '') + '.');
     });
 
     renderBlocks();

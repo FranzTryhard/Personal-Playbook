@@ -2387,6 +2387,14 @@ textarea::placeholder {
 .pb-textarea.wr-grow { resize: none; min-height: 0; line-height: 1.4; overflow-y: hidden; }
 
 /* Time blocking: copy plan row */
-.pb-copy-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+.pb-copy-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
 .pb-copy-actions { display: flex; gap: 8px; align-items: center; }
 @media (max-width: 900px) { .pb-copy-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.pb-daypick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pb-daychip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 84px; padding: 7px 12px; border-radius: 10px; border: 1px solid #2e2e2e; background: #292929; color: #cfcfcf; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+.pb-daychip:hover:not(:disabled) { border-color: #4a4a4a; color: #fff; }
+.pb-daychip[aria-pressed="true"] { background: #f2f2f2; border-color: #f2f2f2; color: #191919; }
+.pb-daychip:disabled { opacity: 0.45; cursor: not-allowed; }
+.pb-daychip-sub { font-size: 11px; font-weight: 500; opacity: 0.75; }
+.pb-daychip:focus-visible { outline: 2px solid #8a8a8a; outline-offset: 2px; }
