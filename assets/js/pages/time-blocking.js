@@ -17,6 +17,11 @@
     try { return d.toLocaleTimeString([], { hour: new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12 ? 'numeric' : '2-digit', minute: '2-digit' }); } catch (e) { return String(v); }
   }
 
+  function dayOptions() {
+    var dates = ['Dec 12', 'Dec 13', 'Dec 14', 'Dec 15', 'Dec 16', 'Dec 17', 'Dec 18'];
+    return dates.map(function (d, i) { return '<option value="' + (i + 1) + '">Day ' + (i + 1) + ' (' + d + ')</option>'; }).join('');
+  }
+
   function render() {
     var daySelectHtml =
       '<div class="flex items-center gap-gutter-sm">' +
@@ -33,7 +38,24 @@
       '</div>';
 
     return (
-      '<div class="pb-embed-actions">' + daySelectHtml + '</div>' +
+      '<div class="pb-embed-actions">' + daySelectHtml +
+        '<button id="tb-copy-toggle" type="button" class="pb-btn-secondary pb-btn-sm" aria-expanded="false" aria-controls="tb-copy-panel">' +
+          '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span><span>Copy plan</span>' +
+        '</button>' +
+      '</div>' +
+
+      '<div id="tb-copy-panel" hidden>' +
+        '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm" aria-label="Copy a day\'s plan">' +
+          UI.sectionHeader({ icon: 'content_copy', title: 'Copy a day\'s plan', subtitle: 'Copies times, activities and categories. Actual, difference and learned notes stay blank.' }) +
+          '<div class="pb-copy-row">' +
+            '<label class="flex flex-col gap-gutter-xs"><span class="pb-field-label">From</span><select id="tb-copy-from" class="pb-select pb-input-compact font-label">' + dayOptions() + '</select></label>' +
+            '<label class="flex flex-col gap-gutter-xs"><span class="pb-field-label">To</span><select id="tb-copy-to" class="pb-select pb-input-compact font-label">' + dayOptions() + '</select></label>' +
+            '<label class="flex flex-col gap-gutter-xs"><span class="pb-field-label">If the day has blocks</span><select id="tb-copy-mode" class="pb-select pb-input-compact font-label"><option value="add">Add, skip matches</option><option value="replace">Replace them</option></select></label>' +
+            '<div class="pb-copy-actions"><button id="tb-copy-go" type="button" class="pb-btn-primary pb-btn-sm">Copy plan</button><button id="tb-copy-cancel" type="button" class="pb-btn-secondary pb-btn-sm">Cancel</button></div>' +
+          '</div>' +
+          '<p id="tb-copy-note" class="font-body text-body-sm pb-text-muted" role="status"></p>' +
+        '</section>' +
+      '</div>' +
 
       '<section aria-label="Time blocking summary" class="pb-widgets pb-widgets-3">' +
         '<article class="pb-widget"><span class="pb-widget-ico" data-hue="cyan"><span class="material-symbols-outlined" aria-hidden="true">calendar_view_day</span></span>' +
@@ -271,6 +293,114 @@
         Store.saveState(state);
         renderBlocks();
       }
+    });
+
+    // ---- Copy a day's plan ----
+    var copyToggle = root.querySelector('#tb-copy-toggle');
+    var copyPanel = root.querySelector('#tb-copy-panel');
+    var copyFrom = root.querySelector('#tb-copy-from');
+    var copyTo = root.querySelector('#tb-copy-to');
+    var copyMode = root.querySelector('#tb-copy-mode');
+    var copyGo = root.querySelector('#tb-copy-go');
+    var copyCancel = root.querySelector('#tb-copy-cancel');
+    var copyNote = root.querySelector('#tb-copy-note');
+    var armed = false;
+
+    function blocksOf(day) {
+      return (tb.blocks || []).filter(function (b) { return b.day === day; });
+    }
+    function sameBlock(a, b) {
+      return String(a.start) === String(b.start) && String(a.end) === String(b.end) &&
+        String(a.activity || '').trim().toLowerCase() === String(b.activity || '').trim().toLowerCase();
+    }
+    function setSelect(sel, value) {
+      sel.value = String(value);
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    function disarm() {
+      armed = false;
+      copyGo.textContent = 'Copy plan';
+      copyGo.className = 'pb-btn-primary pb-btn-sm';
+    }
+    function refreshCopyNote() {
+      var from = parseInt(copyFrom.value, 10), to = parseInt(copyTo.value, 10);
+      var src = blocksOf(from).length, dst = blocksOf(to).length;
+      var msg;
+      if (from === to) msg = 'Pick two different days.';
+      else if (!src) msg = 'Day ' + from + ' has no blocks to copy yet.';
+      else if (!dst) msg = src + ' block' + (src === 1 ? '' : 's') + ' will be copied to Day ' + to + '.';
+      else if (copyMode.value === 'replace') msg = 'Day ' + to + ' has ' + dst + ' block' + (dst === 1 ? '' : 's') + '. Replacing deletes them, including any actual, difference and learned notes you wrote.';
+      else msg = 'Day ' + to + ' already has ' + dst + ' block' + (dst === 1 ? '' : 's') + '. Only blocks that are not already there will be added.';
+      copyNote.textContent = msg;
+      copyNote.className = 'font-body text-body-sm ' + ((copyMode.value === 'replace' && dst && src && from !== to) ? 'pb-text-warning' : 'pb-text-muted');
+    }
+    function openCopy(open) {
+      copyPanel.hidden = !open;
+      copyToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        var cur = parseInt(daySelect.value, 10) || 4;
+        setSelect(copyFrom, cur);
+        setSelect(copyTo, cur < 7 ? cur + 1 : cur - 1);
+        disarm();
+        refreshCopyNote();
+      }
+    }
+    copyToggle.addEventListener('click', function () { openCopy(copyPanel.hidden); });
+    copyCancel.addEventListener('click', function () { openCopy(false); });
+    [copyFrom, copyTo, copyMode].forEach(function (el) {
+      el.addEventListener('change', function () { disarm(); refreshCopyNote(); });
+    });
+
+    copyGo.addEventListener('click', function () {
+      var from = parseInt(copyFrom.value, 10), to = parseInt(copyTo.value, 10);
+      var src = blocksOf(from).slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+      if (from === to) { refreshCopyNote(); return; }
+      if (!src.length) { UI.showToast('Day ' + from + ' has no blocks to copy.'); return; }
+      var replace = copyMode.value === 'replace';
+      var existing = blocksOf(to);
+      if (replace && existing.length && !armed) {
+        armed = true;
+        copyGo.textContent = 'Yes, replace ' + existing.length + ' block' + (existing.length === 1 ? '' : 's');
+        copyGo.className = 'pb-btn-primary pb-btn-sm';
+        copyNote.textContent = 'This cannot be undone. Press the button again to delete Day ' + to + '\'s ' + existing.length + ' block' + (existing.length === 1 ? '' : 's') + ' and copy Day ' + from + '\'s plan.';
+        copyNote.className = 'font-body text-body-sm pb-text-warning';
+        return;
+      }
+      if (replace) {
+        tb.blocks = tb.blocks.filter(function (b) { return b.day !== to; });
+        existing = [];
+      }
+      var added = 0, skipped = 0;
+      src.forEach(function (b, i) {
+        if (!replace && existing.some(function (x) { return sameBlock(x, b); })) { skipped += 1; return; }
+        tb.blocks.push({
+          id: 'tb-' + Date.now() + '-c' + i,
+          day: to,
+          start: b.start,
+          end: b.end,
+          activity: b.activity,
+          category: b.category,
+          actualActivity: '',
+          difference: '',
+          learned: '',
+          done: false
+        });
+        added += 1;
+      });
+      disarm();
+      if (!added) {
+        refreshCopyNote();
+        UI.showToast('Nothing new to copy. Day ' + to + ' already has these blocks.');
+        return;
+      }
+      Store.addActivity(state, 'Copied ' + added + ' time block' + (added === 1 ? '' : 's') + ' from Day ' + from + ' to Day ' + to, 'time-block');
+      tb.selectedDay = to;
+      daySelect.value = String(to);
+      daySelect.dispatchEvent(new Event('change', { bubbles: true }));
+      Store.saveState(state);
+      renderBlocks();
+      openCopy(false);
+      UI.showToast('Copied ' + added + ' block' + (added === 1 ? '' : 's') + ' from Day ' + from + ' to Day ' + to + (skipped ? ' (' + skipped + ' already there)' : '') + '.');
     });
 
     renderBlocks();
