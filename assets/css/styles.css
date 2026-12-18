@@ -2398,3 +2398,7 @@ textarea::placeholder {
 .pb-daychip:disabled { opacity: 0.45; cursor: not-allowed; }
 .pb-daychip-sub { font-size: 11px; font-weight: 500; opacity: 0.75; }
 .pb-daychip:focus-visible { outline: 2px solid #8a8a8a; outline-offset: 2px; }
+
+/* Habit Cut Plan: two columns so the longer sentences stay readable */
+.pb-fields-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .pb-fields-2 { grid-template-columns: minmax(0, 1fr); } }
