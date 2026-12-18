@@ -11,7 +11,6 @@
   /* ---------- Loader ---------- */
   function hideLoader() {
     var el = doc.getElementById('pb-loader');
-    try { global.sessionStorage.setItem('pb_seen', '1'); } catch (e) {}
     if (!el) return;
     el.classList.add('is-done');
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 700);

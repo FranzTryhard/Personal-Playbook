@@ -9,6 +9,13 @@
   var Router = window.PlaybookRouter;
   if (!Store || !UI || !Router) return;
 
+  var resizeHandler = null;
+
+  function unmount() {
+    if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+    resizeHandler = null;
+  }
+
   function render() {
     var toggleHtml =
       '<label class="pb-btn-secondary cursor-pointer">' +
@@ -75,6 +82,20 @@
       if (wDone) wDone.textContent = wr.completed ? 'Complete' : 'Pending';
     }
 
+    // Question and evidence boxes wrap and grow with the text, so the whole sentence stays visible.
+    function grow(el) {
+      if (!el || !el.scrollHeight) return;
+      el.style.height = 'auto';
+      var max = 150;
+      el.style.height = Math.min(el.scrollHeight + 2, max) + 'px';
+      el.style.overflowY = el.scrollHeight + 2 > max ? 'auto' : 'hidden';
+    }
+    function growAll() {
+      questionsContainer.querySelectorAll('.wr-grow').forEach(grow);
+    }
+    resizeHandler = growAll;
+    window.addEventListener('resize', resizeHandler);
+
     function renderQuestions() {
       questionsContainer.innerHTML = wr.questions.map(function (item, idx) {
         var sentenceCount = countSentences(item.answer);
@@ -90,7 +111,7 @@
             '</header>' +
             '<label class="flex flex-col gap-gutter-xs">' +
               '<span class="font-label text-label-md pb-text">Question (paste exact wording)</span>' +
-              '<input type="text" data-wr-idx="' + idx + '" data-wr-field="question" value="' + UI.escapeHtml(item.question || '') + '" placeholder="Paste reflection question ' + (idx + 1) + ' here..." class="wr-field-input pb-input">' +
+              '<textarea rows="2" data-wr-idx="' + idx + '" data-wr-field="question" placeholder="Paste reflection question ' + (idx + 1) + ' here..." class="wr-field-input wr-grow pb-textarea">' + UI.escapeHtml(item.question || '') + '</textarea>' +
             '</label>' +
             '<label class="flex flex-col gap-gutter-xs">' +
               '<span class="font-label text-label-md pb-text">Your answer (2–3 sentences)</span>' +
@@ -98,16 +119,18 @@
             '</label>' +
             '<label class="flex flex-col gap-gutter-xs">' +
               '<span class="font-label text-label-md pb-text">Evidence / day referenced</span>' +
-              '<input type="text" data-wr-idx="' + idx + '" data-wr-field="evidence" value="' + UI.escapeHtml(item.evidence || '') + '" placeholder="e.g., Day 2 Habit Log, Day 4 Time-Block review" class="wr-field-input pb-input pb-input-compact">' +
+              '<textarea rows="1" data-wr-idx="' + idx + '" data-wr-field="evidence" placeholder="e.g., Day 2 Habit Log, Day 4 Time-Block review" class="wr-field-input wr-grow pb-textarea pb-input-compact">' + UI.escapeHtml(item.evidence || '') + '</textarea>' +
             '</label>' +
           '</article>'
         );
       }).join('');
       updateProgressBadge();
+      growAll();
     }
 
     questionsContainer.addEventListener('input', function (e) {
       if (!e.target.classList.contains('wr-field-input')) return;
+      if (e.target.classList.contains('wr-grow')) grow(e.target);
       var idx = parseInt(e.target.getAttribute('data-wr-idx'), 10);
       var field = e.target.getAttribute('data-wr-field');
       if (wr.questions[idx] && field) {
@@ -149,6 +172,7 @@
   Router.register('weekly-reflection', {
     title: 'Weekly Reflection',
     render: render,
-    mount: mount
+    mount: mount,
+    unmount: unmount
   });
 })();
