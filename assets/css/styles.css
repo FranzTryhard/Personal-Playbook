@@ -2385,3 +2385,8 @@ textarea::placeholder {
 
 /* Weekly reflection: question and evidence boxes grow with their text */
 .pb-textarea.wr-grow { resize: none; min-height: 0; line-height: 1.4; overflow-y: hidden; }
+
+/* Time blocking: copy plan row */
+.pb-copy-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+.pb-copy-actions { display: flex; gap: 8px; align-items: center; }
+@media (max-width: 900px) { .pb-copy-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

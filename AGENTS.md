@@ -208,3 +208,4 @@ Goal: change structure and placement only. Pages, routes, data and logic stay as
 - Entrance: after a route or tab change `motion.js` tags new widgets and cards with `.pb-in` once. Elements re-rendered by a save are not tagged, so typing never replays an animation. Cards below the first screen use `.pb-reveal` and fade in when scrolled to.
 - Widget numbers tween when their text changes (`.pb-widget-value`). They keep the same final text, so code that sets `textContent` keeps working; tests that read a widget right after an edit need to wait about 700ms.
 - Confetti runs only when a sidebar group gains its "area complete" check after the first 2 seconds on the page.
+- Time blocking "Copy plan" copies only start, end, activity and category. Actual, difference, learned and done are always reset so copied days never look reviewed. Replacing a day's blocks needs a second press on the button (inline confirm, no `window.confirm`).
