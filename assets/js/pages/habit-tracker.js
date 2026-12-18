@@ -31,14 +31,18 @@
       '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'tune',
-          title: 'Habit & replacement',
+          title: 'Habit Cut Plan',
           rightHtml: '<button id="habit-setup-toggle" type="button" class="pb-btn-secondary pb-btn-sm hidden">Edit</button>'
         }) +
         '<div id="habit-setup-summary" class="pb-habit-summary hidden"></div>' +
-        '<div id="habit-setup-fields" class="pb-fields-4">' +
+        '<div id="habit-setup-fields" class="pb-fields-2">' +
           '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Habit to reduce</span>' +
-            '<input id="habit-name" type="text" class="pb-input">' +
+            '<span class="font-label text-label-md pb-text">Habit to Cut</span>' +
+            '<textarea id="habit-name" rows="3" class="pb-textarea"></textarea>' +
+          '</label>' +
+          '<label class="flex flex-col gap-gutter-xs">' +
+            '<span class="font-label text-label-md pb-text">Replacement Action</span>' +
+            '<textarea id="habit-replacement" rows="3" class="pb-textarea"></textarea>' +
           '</label>' +
           '<label class="flex flex-col gap-gutter-xs">' +
             '<span class="font-label text-label-md pb-text">Daily limit / rule</span>' +
@@ -47,10 +51,6 @@
           '<label class="flex flex-col gap-gutter-xs">' +
             '<span class="font-label text-label-md pb-text">Common trigger / cue</span>' +
             '<input id="habit-cue" type="text" class="pb-input">' +
-          '</label>' +
-          '<label class="flex flex-col gap-gutter-xs">' +
-            '<span class="font-label text-label-md pb-text">Replacement action</span>' +
-            '<input id="habit-replacement" type="text" class="pb-input">' +
           '</label>' +
         '</div>' +
       '</section>' +
@@ -62,7 +62,7 @@
         }) +
         '<div class="pb-habit-scroll">' +
           '<div class="pb-habit-grid pb-habit-head" aria-hidden="true">' +
-            '<span>Day</span><span>Did I slip?</span><span>Slips</span><span>Time lost</span><span>Replacement</span><span>Trigger note</span>' +
+            '<span>Day</span><span>Did I slip?</span><span>Slips</span><span>Time lost</span><span>Did I use my replacement?</span><span>Trigger note</span>' +
           '</div>' +
           '<div id="habit-days-list" class="flex flex-col gap-gutter-xs"></div>' +
         '</div>' +
@@ -84,6 +84,22 @@
     var rateBarEl = root.querySelector('#habit-rate-bar');
     var timeLostTotalEl = root.querySelector('#habit-time-lost-total');
 
+    // The two plan fields still holding the app's starter text take the student's own wording.
+    // Anything the student has already written is left alone.
+    var starter = Store.createDefaultState().habitTracker;
+    var plan = {
+      habitName: 'Excessive social media and unnecessary phone usage.',
+      replacement: 'Use that time for studying, reading, or completing important tasks instead of scrolling.'
+    };
+    var planChanged = false;
+    ['habitName', 'replacement'].forEach(function (k) {
+      if (String(ht[k] || '').trim() === String(starter[k] || '').trim()) {
+        ht[k] = plan[k];
+        planChanged = true;
+      }
+    });
+    if (planChanged) Store.saveState(state);
+
     nameInput.value = ht.habitName || '';
     limitInput.value = ht.dailyLimit || '';
     cueInput.value = ht.cue || '';
@@ -102,7 +118,7 @@
       setupToggle.textContent = editingSetup ? 'Done' : 'Edit';
       if (!editingSetup && filled) {
         var parts = [
-          ['Reducing', ht.habitName], ['Limit', ht.dailyLimit], ['Trigger', ht.cue], ['Instead', ht.replacement]
+          ['Habit to cut', ht.habitName], ['Replacement action', ht.replacement], ['Limit', ht.dailyLimit], ['Trigger', ht.cue]
         ].filter(function (p) { return p[1]; });
         setupSummary.innerHTML = parts.map(function (p) {
           return '<div class="flex flex-col gap-gutter-xs min-w-0"><span class="font-label text-label-sm pb-text-muted">' + UI.escapeHtml(p[0]) + '</span><span class="font-body text-body-md pb-text">' + UI.escapeHtml(p[1]) + '</span></div>';
@@ -157,7 +173,7 @@
             '</select>' +
             '<input type="number" min="0" max="50" aria-label="Day ' + d + ' slip count" data-habit-inc="' + d + '" value="' + Number(entry.incidents || 0) + '" class="habit-inc-input pb-input pb-input-compact tabular-nums">' +
             '<div class="pb-habit-unit"><input type="number" min="0" max="600" aria-label="Day ' + d + ' minutes lost" data-habit-timelost="' + d + '" value="' + Number(entry.timeLostMinutes || 0) + '" class="habit-timelost-input pb-input pb-input-compact tabular-nums"><span class="font-label text-label-sm pb-text-muted">min</span></div>' +
-            '<select aria-label="Day ' + d + ' replacement used" data-habit-rep="' + d + '" data-pb-segmented class="habit-rep-select pb-select pb-input-compact">' +
+            '<select aria-label="Day ' + d + ' did I use my replacement" data-habit-rep="' + d + '" data-pb-segmented class="habit-rep-select pb-select pb-input-compact">' +
               '<option value="pending" data-short="—"' + (entry.replacementUsed === 'pending' ? ' selected' : '') + '>Not set</option>' +
               '<option value="yes" data-short="Yes"' + (entry.replacementUsed === 'yes' ? ' selected' : '') + '>Yes</option>' +
               '<option value="no" data-short="No"' + (entry.replacementUsed === 'no' ? ' selected' : '') + '>No</option>' +

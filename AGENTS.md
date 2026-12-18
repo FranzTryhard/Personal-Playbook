@@ -209,3 +209,5 @@ Goal: change structure and placement only. Pages, routes, data and logic stay as
 - Widget numbers tween when their text changes (`.pb-widget-value`). They keep the same final text, so code that sets `textContent` keeps working; tests that read a widget right after an edit need to wait about 700ms.
 - Confetti runs only when a sidebar group gains its "area complete" check after the first 2 seconds on the page.
 - Time blocking "Copy plan" copies only start, end, activity and category. Actual, difference, learned and done are always reset so copied days never look reviewed. Replacing a day's blocks needs a second press on the button (inline confirm, no `window.confirm`).
+
+- Habit Cut Plan (card above the 7-day log): `habitTracker.habitName` is labelled "Habit to Cut" and `habitTracker.replacement` "Replacement Action". No new data fields. On mount, if either still equals the app's starter text it is replaced once with the student's own wording; text the student already wrote is never overwritten. The log column "Did I use my replacement?" is `habitTracker.days[n].replacementUsed` (Yes/No).
