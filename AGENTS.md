@@ -191,9 +191,9 @@ Completed in CLI / Node after the latest edits:
 ## 16. Playbook layout (inspired by a task-manager reference)
 
 Goal: change structure and placement only. Pages, routes, data and logic stay as they are.
-- Step 1 (done first): brand "Playbook" inline with the logo; sidebar rebuilt with a day switcher, colored icon tiles, expandable groups whose sub-items replace the in-page tab rows (tab rows are hidden by CSS, tab switching still works), a focus card (next open criterion + progress) and a profile row. Submission tabs gain routes `#/submission-checklist`, `-details`, `-video`, `-export`.
+- Step 1 (done first): brand "Playbook" inline with the logo; sidebar rebuilt with colored icon tiles, expandable groups whose sub-items replace the in-page tab rows (tab rows are hidden by CSS, tab switching still works), a focus card (next open criterion + progress) and a profile row. Submission tabs gain routes `#/submission-checklist`, `-details`, `-video`, `-export`.
 - Step 2: Today top cards (progress stats + pillar rings). Step 3: Daily log as three columns. Step 4: other pages get the same title / stat row / cards pattern. Step 5: final checks.
-- Sidebar day switcher (`#side-day`) sets `state.currentDay` like the Overview dropdown does; both stay in sync through the `playbook:saved` event.
+- There is no manual day switcher. `state.currentDay` follows the calendar (Dec 11 = Day 0 to Dec 19 = Day 8, clamped) and is set once when the shell renders (`syncCurrentDay` in `layout.js`). Other days' logs are reached with the day chips on Today.
 - Sub-item highlighting follows `location.hash`; pages that switch tabs call `replaceState` and then dispatch `playbook:tab`.
 - Page pattern (steps 2–4 done): every page is a title, then a row of widgets (`.pb-widgets`, `.pb-widgets-3` for three), then compact cards (`.pb-card-slim`) in columns (`.pb-log-cols`, `.pb-cols-2`). Widgets keep ids so live updates still work; each page has an `updateWidgets()`/`refresh()` that fills them.
 - Embedded pages (tabs inside Pressure Plan, Week Tasks, Setup) drop their own header and use `.pb-embed-actions` for right-aligned buttons. Do not re-add eyebrows or per-page badges that duplicate a widget.
@@ -204,7 +204,7 @@ Goal: change structure and placement only. Pages, routes, data and logic stay as
 
 - All animation lives in `assets/css/motion.css` and `assets/js/motion.js`. Page files do not animate anything themselves. Never change saved data or logic from the motion code; it only adds classes, inline `--i` delays and a text tween.
 - Every animation must stop under `prefers-reduced-motion: reduce` (one block at the end of `motion.css` covers it; add new rules there too).
-- Loader: markup is the first child of `<body>` in `index.html`. It is pointer-events none, hides itself by a CSS animation even if JS fails, and shows once per browser session (`sessionStorage` key `pb_seen`).
+- Loader: markup is the first child of `<body>` in `index.html`. It is pointer-events none, hides itself by a CSS animation even if JS fails, and plays on every full page load (open or refresh), not on in-app navigation.
 - Entrance: after a route or tab change `motion.js` tags new widgets and cards with `.pb-in` once. Elements re-rendered by a save are not tagged, so typing never replays an animation. Cards below the first screen use `.pb-reveal` and fade in when scrolled to.
 - Widget numbers tween when their text changes (`.pb-widget-value`). They keep the same final text, so code that sets `textContent` keeps working; tests that read a widget right after an edit need to wait about 700ms.
 - Confetti runs only when a sidebar group gains its "area complete" check after the first 2 seconds on the page.

@@ -188,6 +188,27 @@
     return '<span' + idAttr + ' class="pb-badge ' + cls + '">' + escapeHtml(text) + '</span>';
   }
 
+  // The course runs Dec 11 (Day 0) to Dec 19 (Day 8). The current day follows the calendar,
+  // so there is no manual day switcher. Logs for other days are still reachable from Today.
+  function courseDayFor(d) {
+    var start = new Date(2026, 11, 11);
+    var day = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000);
+    return Math.max(0, Math.min(8, day));
+  }
+
+  function syncCurrentDay() {
+    var Store = global.PlaybookStore;
+    if (!Store) return;
+    try {
+      var st = Store.loadState();
+      var day = courseDayFor(new Date());
+      if (st.currentDay !== day) {
+        st.currentDay = day;
+        Store.saveState(st);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
   function renderShell(activeId) {
     var mount = document.getElementById('app-shell-nav');
     if (!mount) return;
@@ -219,13 +240,7 @@
     var navLinksHtml = mainItems.map(navGroupHtml).join('') +
       '<div class="pb-nav-sep" role="separator"></div>' + navGroupHtml(setupItem);
 
-    var Store0 = global.PlaybookStore;
-    var days = (Store0 && Store0.DAY_SCHEDULE) || [];
-    var curDay = 0;
-    try { curDay = Store0.loadState().currentDay || 0; } catch (e) { /* ignore */ }
-    var dayOptions = days.map(function (d) {
-      return '<option value="' + d.day + '"' + (d.day === curDay ? ' selected' : '') + '>' + escapeHtml('Day ' + d.day + ' · ' + d.date + (d.day === 0 ? ' (Setup)' : d.day === 8 ? ' (Submit)' : '')) + '</option>';
-    }).join('');
+    syncCurrentDay();
 
     mount.innerHTML =
       '<!-- Mobile Top Bar -->' +
@@ -253,9 +268,6 @@
             '<button id="mobile-nav-close" type="button" aria-label="Close navigation menu" class="lg:hidden pb-btn-secondary pb-btn-sm">' +
               '<span class="material-symbols-outlined text-[18px]">close</span>' +
             '</button>' +
-          '</div>' +
-          '<div class="pb-switcher">' +
-            '<select id="side-day" aria-label="Current day" class="pb-select pb-input-compact">' + dayOptions + '</select>' +
           '</div>' +
           '<nav aria-label="Primary" class="flex flex-col gap-gutter-xs">' +
             navLinksHtml +
@@ -344,27 +356,6 @@
     var backdrop = document.getElementById('mobile-nav-backdrop');
     var sidebar = document.getElementById('app-sidebar');
 
-    var daySel = document.getElementById('side-day');
-    if (daySel) {
-      daySel.addEventListener('change', function () {
-        var Store = global.PlaybookStore;
-        var st = Store.loadState();
-        var next = parseInt(daySel.value, 10) || 0;
-        if (st.currentDay === next) return;
-        st.currentDay = next;
-        Store.addActivity(st, 'Switched active day to Day ' + next, 'progress');
-        Store.saveState(st);
-        showToast('Active day updated to Day ' + next + '.');
-      });
-    }
-    document.addEventListener('playbook:saved', function () {
-      var sel = document.getElementById('side-day');
-      var st = global.PlaybookStore.loadState();
-      if (sel && String(st.currentDay) !== sel.value) {
-        sel.value = String(st.currentDay);
-        if (global.PlaybookMenu) global.PlaybookMenu.enhance();
-      }
-    });
     global.addEventListener('playbook:tab', setActiveSub);
     global.addEventListener('hashchange', setActiveSub);
 
