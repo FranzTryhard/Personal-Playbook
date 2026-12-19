@@ -269,6 +269,7 @@
               '<span class="material-symbols-outlined text-[18px]">close</span>' +
             '</button>' +
           '</div>' +
+          '<button id="pb-cmdk-open" type="button" class="pb-cmdk-btn" aria-label="Search and jump"><span class="material-symbols-outlined" aria-hidden="true">search</span><span>Search or jump to</span><span class="pb-kbd">Ctrl K</span></button>' +
           '<nav aria-label="Primary" class="flex flex-col gap-gutter-xs">' +
             navLinksHtml +
           '</nav>' +

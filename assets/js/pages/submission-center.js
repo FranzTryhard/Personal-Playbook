@@ -79,7 +79,9 @@
           '<p id="sc-summary" class="font-label text-label-md pb-text tabular-nums"></p>' +
           '<a id="sc-next" class="pb-link hidden" href="#/submission-center"></a>' +
         '</div>' +
-        '<div class="pb-progress-track"><div id="sc-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
+        '<div class="pb-progress-track" hidden><div id="sc-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
+        '<div id="sc-seg" class="pb-seg" aria-hidden="true"></div>' +
+        '<div id="sc-seg-legend" class="pb-seg-legend"></div>' +
       '</div>' +
 
       '<div class="pb-tabs" role="tablist" aria-label="Submission sections">' +
@@ -439,6 +441,19 @@
       setW('#sc-w-missing', String(result.missing));
       setW('#sc-w-state', result.ready ? 'Ready' : 'Draft');
       els.bar.style.width = result.pct + '%';
+      var segEl = root.querySelector('#sc-seg');
+      var legEl = root.querySelector('#sc-seg-legend');
+      if (segEl && legEl) {
+        segEl.innerHTML = Sub.SECTIONS.map(function (sec) {
+          var inf = result.bySection[sec.id];
+          var w = inf.total ? Math.round(inf.complete / inf.total * 100) : 0;
+          return '<span class="pb-seg-part" style="flex:' + inf.total + ' 1 0" title="' + esc(sec.title) + ': ' + inf.complete + ' / ' + inf.total + '"><i style="width:' + w + '%"></i></span>';
+        }).join('');
+        legEl.innerHTML = Sub.SECTIONS.map(function (sec) {
+          var inf = result.bySection[sec.id];
+          return '<span>' + esc(sec.title) + ' <b>' + inf.complete + '/' + inf.total + '</b></span>';
+        }).join('');
+      }
       els.summary.textContent = result.pct + '% complete';
       var nextEl = root.querySelector('#sc-next');
       if (nextEl) {

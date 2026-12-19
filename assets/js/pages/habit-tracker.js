@@ -28,6 +28,15 @@
           '<div class="pb-widget-body"><span class="pb-widget-label">Total time lost</span><span id="habit-time-lost-total" class="pb-widget-value">0 min</span><span class="pb-widget-sub">Across logged slips</span></div></article>' +
       '</section>' +
 
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm" aria-label="7-day trend">' +
+        UI.sectionHeader({
+          icon: 'bar_chart',
+          title: '7-day trend',
+          rightHtml: '<div class="pb-legend"><span><i style="background:#5bd89a"></i>Avoided</span><span><i style="background:#f5b84b"></i>In limit</span><span><i style="background:#f27b7b"></i>Slipped</span><span><i style="background:#4a4a52"></i>Not logged</span></div>'
+        }) +
+        '<div id="habit-chart"></div>' +
+      '</section>' +
+
       '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'tune',
@@ -131,7 +140,44 @@
       renderSetup();
     });
 
+    var chartEl = root.querySelector('#habit-chart');
+    var chartFirst = true;
+    function renderChart() {
+      if (!chartEl) return;
+      var W = 700, H = 150, top = 22, bottom = 38, left = 8, colW = (W - left * 2) / 7, base = H - bottom;
+      var max = 30;
+      for (var i = 1; i <= 7; i++) max = Math.max(max, Number((ht.days[i] || {}).timeLostMinutes || 0));
+      var bars = '', labels = '';
+      for (var d = 1; d <= 7; d++) {
+        var e = ht.days[d] || {};
+        var status = e.status && e.status !== 'pending' ? e.status : 'pending';
+        var cls = status === 'avoided' ? 'bar-avoided' : status === 'reduced' ? 'bar-reduced' : status === 'slipped' ? 'bar-slipped' : 'bar-pending';
+        var mins = Number(e.timeLostMinutes || 0);
+        var h = status === 'pending' ? 4 : Math.max(5, Math.round((mins / max) * (base - top)));
+        var x = left + (d - 1) * colW + colW * 0.2, w = colW * 0.6;
+        bars += '<rect class="bar ' + cls + '" x="' + x.toFixed(1) + '" y="' + (base - h) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="6" style="animation-delay:' + ((d - 1) * 70) + 'ms"></rect>';
+        if (status !== 'pending') {
+          bars += '<text class="pb-chart-val" x="' + (x + w / 2).toFixed(1) + '" y="' + (base - h - 6) + '" text-anchor="middle">' + mins + ' min</text>';
+        }
+        var cx = (x + w / 2).toFixed(1);
+        labels += '<text x="' + cx + '" y="' + (base + 16) + '" text-anchor="middle">Day ' + d + '</text>' +
+          '<text x="' + cx + '" y="' + (base + 30) + '" text-anchor="middle" style="font-size:10px;opacity:.7">' + UI.escapeHtml(Store.DAY_SCHEDULE[d].date) + (Number(e.incidents || 0) ? ' · ' + Number(e.incidents) + ' slip' + (Number(e.incidents) === 1 ? '' : 's') : '') + '</text>';
+      }
+      chartEl.innerHTML =
+        '<svg class="pb-chart' + (chartFirst ? ' is-new' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Minutes lost to the habit on each of the seven days">' +
+          '<defs>' +
+            '<linearGradient id="pbGradGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ef0b5"/><stop offset="1" stop-color="#3cae78"/></linearGradient>' +
+            '<linearGradient id="pbGradAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#d79a2c"/></linearGradient>' +
+            '<linearGradient id="pbGradRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9b9b"/><stop offset="1" stop-color="#d95858"/></linearGradient>' +
+          '</defs>' +
+          '<line x1="' + left + '" x2="' + (W - left) + '" y1="' + base + '" y2="' + base + '"></line>' +
+          bars + labels +
+        '</svg>';
+      chartFirst = false;
+    }
+
     function updateSummary() {
+      renderChart();
       var logged = 0;
       var onTrack = 0;
       var totalMinutesLost = 0;
