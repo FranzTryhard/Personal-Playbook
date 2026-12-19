@@ -28,8 +28,33 @@
     );
   }
 
+  function heroTiles() {
+    var html = '';
+    for (var d = 0; d <= 8; d++) {
+      var label = d === 0 ? 'Setup' : (d === 8 ? 'Submit' : Store.DAY_SCHEDULE[d].date);
+      html += '<span class="pb-herotile" data-hero-day="' + d + '" title="Day ' + d + '"><span>D' + d + '</span><small>' + esc(label) + '</small></span>';
+    }
+    return html;
+  }
+
   function render() {
     return (
+      '<section aria-label="Today overview" class="pb-hero">' +
+        '<div class="min-w-0">' +
+          '<span id="hero-eyebrow" class="pb-hero-eyebrow">Day 0 of 8</span>' +
+          '<h2 id="hero-title" class="pb-hero-title">Setup & baseline day</h2>' +
+          '<p id="hero-sub" class="pb-hero-sub"></p>' +
+          '<div id="hero-days" class="pb-hero-days" aria-label="Progress by day">' + heroTiles() + '</div>' +
+        '</div>' +
+        '<div id="hero-ring" class="pb-hero-ring" style="--pct: 0" role="img" aria-label="Week completion">' +
+          '<div class="pb-hero-ring-in"><b id="hero-pct">0%</b><span>this week</span></div>' +
+        '</div>' +
+        '<div class="pb-hero-streak">' +
+          '<span class="material-symbols-outlined" aria-hidden="true">local_fire_department</span>' +
+          '<b id="hero-streak">0</b><span>day streak</span>' +
+        '</div>' +
+      '</section>' +
+
       '<section aria-label="Key progress" class="pb-widgets">' +
         widget({ hue: 'cyan', icon: 'flag', label: 'Assignment', valueId: 'metric-day-value', value: 'Day 0 / 8', subId: 'metric-day-caption', sub: 'Setup & baseline day',
           extraHtml: '<div class="pb-progress-track pb-widget-bar"><div id="metric-day-bar" class="pb-progress-fill" style="width: 11%;"></div></div>' }) +
@@ -135,6 +160,29 @@
 
     var metrics = Store.getMetrics(state);
     var dayInfo = Store.DAY_SCHEDULE[state.currentDay] || Store.DAY_SCHEDULE[0];
+
+    var heroEl = root.querySelector('#hero-title');
+    if (heroEl) {
+      var statuses = dayStatuses(state);
+      var activeP = state.pillars.filter(function (p) { return p.active; });
+      var logNow = state.dailyLogs[state.currentDay] || { completedPillars: [] };
+      var doneNow = activeP.filter(function (p) { return (logNow.completedPillars || []).indexOf(p.id) !== -1; }).length;
+      root.querySelector('#hero-eyebrow').textContent = 'Day ' + state.currentDay + ' of 8 · ' + dayInfo.date;
+      heroEl.textContent = dayInfo.milestone;
+      root.querySelector('#hero-sub').textContent = (state.currentDay >= 1 && state.currentDay <= 7 && activeP.length)
+        ? doneNow + ' of ' + activeP.length + ' pillars checked today'
+        : dayInfo.caption;
+      root.querySelector('#hero-pct').textContent = metrics.completionPct + '%';
+      root.querySelector('#hero-ring').style.setProperty('--pct', String(metrics.completionPct));
+      root.querySelector('#hero-streak').textContent = String(metrics.streak);
+      root.querySelectorAll('[data-hero-day]').forEach(function (t) {
+        var d = parseInt(t.getAttribute('data-hero-day'), 10);
+        var st = d >= 1 && d <= 7 ? statuses[d - 1] : 'none';
+        t.classList.toggle('is-full', st === 'full');
+        t.classList.toggle('is-partial', st === 'partial');
+        t.classList.toggle('is-current', d === state.currentDay);
+      });
+    }
 
     var dayVal = root.querySelector('#metric-day-value');
     var dayBar = root.querySelector('#metric-day-bar');

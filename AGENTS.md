@@ -211,3 +211,12 @@ Goal: change structure and placement only. Pages, routes, data and logic stay as
 - Time blocking "Copy plan" copies only start, end, activity and category. Actual, difference, learned and done are always reset so copied days never look reviewed. Replacing a day's blocks needs a second press on the button (inline confirm, no `window.confirm`).
 
 - Habit Cut Plan (card above the 7-day log): `habitTracker.habitName` is labelled "Habit to Cut" and `habitTracker.replacement` "Replacement Action". No new data fields. On mount, if either still equals the app's starter text it is replaced once with the student's own wording; text the student already wrote is never overwritten. The log column "Did I use my replacement?" is `habitTracker.days[n].replacementUsed` (Yes/No).
+
+## 18. Modern UI layer
+
+- Files: `assets/css/modern.css`, `assets/js/modern.js` (both after `motion.*` in `index.html`). Page files only add their own widgets (Today hero, Habit trend chart, Time-blocking timeline, Submission segment bar); the shared glow, spotlight, command palette and celebration live in `modern.*`.
+- Glow level is "balanced": three blurred colour blobs behind the app (`#pb-aurora`, opacity about 0.15), translucent cards, a cursor spotlight on cards and widgets (`--mx`/`--my` set by `modern.js`), hue halos on the active sidebar group. Keep it subtle; do not raise blob opacity above about 0.2 or text contrast suffers.
+- Command palette: Ctrl/Cmd+K or the sidebar search button. Commands are a plain list in `modern.js` (`COMMANDS`); an action may click an element after the route renders. It only navigates or clicks existing buttons and never writes data.
+- Day celebration: confetti plus a toast when all active pillars for the current day become checked after the first 2.5 seconds on the page.
+- Charts and the timeline read saved data only (habit days, time blocks, rubric result). They never write data. Dynamic text must still go through `PlaybookUI.escapeHtml`.
+- Everything stops under `prefers-reduced-motion: reduce` (blob drift, spotlight, celebration); add new rules to the reduced-motion block at the end of `modern.css`.

@@ -22,7 +22,7 @@
   }
 
   /* ---------- Entrance and scroll reveal ---------- */
-  var ENTER_SEL = 'details[data-group], .pb-widget, .pb-col-card, .pb-card, .pb-fold, .pb-highlight-panel, .pb-day-line, .pb-days, .pb-nextline';
+  var ENTER_SEL = 'details[data-group], .pb-hero, .pb-widget, .pb-col-card, .pb-card, .pb-fold, .pb-highlight-panel, .pb-day-line, .pb-days, .pb-nextline';
   var revealObserver = null;
 
   function getReveal() {
@@ -60,10 +60,11 @@
       }
     });
     remember();
-    root.querySelectorAll('.pb-widget-value').forEach(function (el) { tweenFromZero(el); });
+    root.querySelectorAll(VALUE_SEL).forEach(function (el) { tweenFromZero(el); });
   }
 
   /* ---------- Number tween ---------- */
+  var VALUE_SEL = '.pb-widget-value, #hero-pct, #hero-streak';
   var tweening = new WeakMap();
   var expected = new WeakMap();   // last text the tween itself wrote, so the observer can ignore it
   var lastText = new WeakMap();   // last text the page code set
@@ -73,7 +74,7 @@
   function remember() {
     var root = doc.getElementById('view-root');
     if (!root) return;
-    root.querySelectorAll('.pb-widget-value').forEach(function (el) { if (!tweening.has(el)) lastText.set(el, el.textContent); });
+    root.querySelectorAll(VALUE_SEL).forEach(function (el) { if (!tweening.has(el)) lastText.set(el, el.textContent); });
   }
 
   function parts(text) {
@@ -113,7 +114,7 @@
     new MutationObserver(function (muts) {
       muts.forEach(function (m) {
         var el = m.target.nodeType === 3 ? m.target.parentElement : m.target;
-        if (!el || !el.classList || !el.classList.contains('pb-widget-value')) return;
+        if (!el || !el.classList || !el.matches(VALUE_SEL)) return;
         var newText = el.textContent;
         if (expected.get(el) === newText) return;
         var oldText = lastText.get(el);
@@ -219,6 +220,8 @@
       });
     }).observe(side, { childList: true, subtree: true });
   }
+
+  global.PlaybookMotion = { confetti: confetti };
 
   /* ---------- Boot ---------- */
   function boot() {

@@ -71,6 +71,15 @@
           '<div class="pb-widget-body"><span class="pb-widget-label">Actuals reviewed</span><span id="tb-stat-reviewed" class="pb-widget-value">0 / 0</span><span class="pb-widget-sub">actual or variance noted</span></div></article>' +
       '</section>' +
 
+      '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm" aria-label="Day timeline">' +
+        UI.sectionHeader({
+          icon: 'timeline',
+          title: 'Day timeline',
+          rightHtml: '<div class="pb-legend"><span><i style="background:#38bdf8"></i>Deep Work</span><span><i style="background:#a78bfa"></i>Pillar</span><span><i style="background:#4ade80"></i>Execution</span><span><i style="background:#fbbf24"></i>Break</span><span><i style="background:#f472b6"></i>Admin</span></div>'
+        }) +
+        '<div id="tb-timeline" class="pb-timeline"></div>' +
+      '</section>' +
+
       '<section class="pb-card pb-card-slim flex flex-col gap-gutter-sm">' +
         UI.sectionHeader({
           icon: 'add_circle',
@@ -134,7 +143,61 @@
 
     daySelect.value = String(tb.selectedDay || 4);
 
+    var timelineEl = root.querySelector('#tb-timeline');
+    function toMin(v) {
+      var m = /^(\d{1,2}):(\d{2})$/.exec(String(v || ''));
+      return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
+    }
+    function renderTimeline(dayBlocks) {
+      if (!timelineEl) return;
+      var items = dayBlocks.map(function (b) { return { b: b, s: toMin(b.start), e: toMin(b.end) }; })
+        .filter(function (x) { return x.s !== null && x.e !== null && x.e > x.s; })
+        .sort(function (a, b) { return a.s - b.s; });
+      if (!items.length) {
+        timelineEl.innerHTML = '<div class="pb-tl-empty">Nothing to show yet. Blocks you add appear here on a time axis.</div>';
+        return;
+      }
+      var lo = Math.floor(Math.min.apply(null, items.map(function (x) { return x.s; })) / 60);
+      var hi = Math.ceil(Math.max.apply(null, items.map(function (x) { return x.e; })) / 60);
+      if (hi - lo < 4) hi = lo + 4;
+      var span = (hi - lo) * 60;
+      // Lanes keep overlapping blocks from covering each other.
+      var laneEnds = [];
+      items.forEach(function (x) {
+        var lane = 0;
+        while (lane < laneEnds.length && laneEnds[lane] > x.s) lane += 1;
+        laneEnds[lane] = x.e;
+        x.lane = lane;
+      });
+      var step = (hi - lo) > 12 ? 2 : 1;
+      var axis = '';
+      for (var h = lo; h <= hi; h += step) {
+        var pad = (h < 10 ? '0' : '') + (h % 24) + ':00';
+        axis += '<span style="left:' + (((h - lo) * 60) / span * 100).toFixed(2) + '%">' + UI.escapeHtml(fmtTime(pad)) + '</span>';
+      }
+      var blocks = items.map(function (x) {
+        var left = ((x.s - lo * 60) / span * 100).toFixed(2);
+        var width = ((x.e - x.s) / span * 100).toFixed(2);
+        var label = UI.escapeHtml(x.b.activity || '');
+        var tip = UI.escapeHtml(fmtTime(x.b.start) + ' – ' + fmtTime(x.b.end) + ' · ' + (x.b.activity || '') + (x.b.done ? ' (done)' : ''));
+        return '<div class="pb-tl-block' + (x.b.done ? ' is-done' : '') + '" data-cat="' + UI.escapeHtml(x.b.category || '') + '" style="left:' + left + '%;width:' + width + '%;top:' + (6 + x.lane * 36) + 'px" title="' + tip + '">' +
+          (x.b.done ? '<span class="material-symbols-outlined" aria-hidden="true">check_circle</span>' : '') + '<span class="truncate">' + label + '</span></div>';
+      }).join('');
+      var now = '';
+      var selected = parseInt(daySelect.value, 10) || 4;
+      if (selected === state.currentDay) {
+        var d = new Date();
+        var nm = d.getHours() * 60 + d.getMinutes();
+        if (nm >= lo * 60 && nm <= hi * 60) now = '<div class="pb-tl-now" style="left:' + (((nm - lo * 60) / span) * 100).toFixed(2) + '%" title="Now"></div>';
+      }
+      var trackH = 12 + laneEnds.length * 36;
+      timelineEl.innerHTML =
+        '<div class="pb-tl-axis" aria-hidden="true">' + axis + '</div>' +
+        '<div class="pb-tl-track" style="height:' + trackH + 'px;--tl-step:' + ((step * 60) / span * 100).toFixed(4) + '%">' + blocks + now + '</div>';
+    }
+
     function updateSummary(dayBlocks) {
+      renderTimeline(dayBlocks);
       var doneCount = dayBlocks.filter(function (b) { return b.done; }).length;
       var reviewedCount = dayBlocks.filter(function (b) {
         return (b.actualActivity && b.actualActivity.trim()) || (b.difference && b.difference.trim());
