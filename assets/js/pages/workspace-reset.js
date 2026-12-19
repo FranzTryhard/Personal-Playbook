@@ -31,6 +31,10 @@
         }) +
         '<div class="pb-progress-track"><div id="ws-progress-bar" class="pb-progress-fill" style="width: 0%;"></div></div>' +
         '<div id="ws-checklist" class="flex flex-col gap-gutter-sm"></div>' +
+        '<form id="ws-add-form" class="flex items-center gap-gutter-sm">' +
+          '<input id="ws-add-input" type="text" maxlength="160" autocomplete="off" placeholder="Add your own item, e.g., Verify Windows and installed software are up to date" class="pb-input flex-1 min-w-0" aria-label="New checklist item">' +
+          '<button type="submit" class="pb-btn-primary pb-btn-sm">Add item</button>' +
+        '</form>' +
       '</section>' +
 
       '<section class="pb-log-cols pb-cols-2">' +
@@ -116,14 +120,41 @@
       if (barEl) barEl.style.width = pct + '%';
 
       listEl.innerHTML = ws.checklist.map(function (item) {
+        var custom = String(item.id).indexOf('ws-custom-') === 0;
         return (
-          '<label class="pb-row-card flex items-center gap-gutter-sm cursor-pointer">' +
-            '<input type="checkbox" data-ws-id="' + UI.escapeHtml(item.id) + '" class="ws-check pb-checkbox"' + (item.done ? ' checked' : '') + '>' +
-            '<span class="font-body text-body-md ' + (item.done ? 'line-through pb-text-muted' : 'pb-text') + '">' + UI.escapeHtml(item.label) + '</span>' +
-          '</label>'
+          '<div class="flex items-center gap-gutter-xs">' +
+            '<label class="pb-row-card flex items-center gap-gutter-sm cursor-pointer flex-1 min-w-0">' +
+              '<input type="checkbox" data-ws-id="' + UI.escapeHtml(item.id) + '" class="ws-check pb-checkbox"' + (item.done ? ' checked' : '') + '>' +
+              '<span class="font-body text-body-md ' + (item.done ? 'line-through pb-text-muted' : 'pb-text') + '">' + UI.escapeHtml(item.label) + '</span>' +
+            '</label>' +
+            (custom ? '<button type="button" class="pb-btn-ghost pb-btn-sm ws-remove" data-ws-remove="' + UI.escapeHtml(item.id) + '" aria-label="Remove item" title="Remove item"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span></button>' : '') +
+          '</div>'
         );
       }).join('');
     }
+
+    var addForm = root.querySelector('#ws-add-form');
+    var addInput = root.querySelector('#ws-add-input');
+    addForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var label = addInput.value.trim();
+      if (!label) return;
+      var dup = ws.checklist.some(function (i) { return String(i.label).trim().toLowerCase() === label.toLowerCase(); });
+      if (!dup) {
+        ws.checklist.push({ id: 'ws-custom-' + Date.now().toString(36), label: label, done: false });
+        Store.saveState(state);
+        renderChecklist();
+      }
+      addInput.value = '';
+    });
+    listEl.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-ws-remove]');
+      if (!btn) return;
+      var id = btn.getAttribute('data-ws-remove');
+      ws.checklist = ws.checklist.filter(function (i) { return i.id !== id; });
+      Store.saveState(state);
+      renderChecklist();
+    });
 
     listEl.addEventListener('change', function (e) {
       if (!e.target.classList.contains('ws-check')) return;

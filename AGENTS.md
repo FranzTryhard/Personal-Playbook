@@ -220,3 +220,7 @@ Goal: change structure and placement only. Pages, routes, data and logic stay as
 - Day celebration: confetti plus a toast when all active pillars for the current day become checked after the first 2.5 seconds on the page.
 - Charts and the timeline read saved data only (habit days, time blocks, rubric result). They never write data. Dynamic text must still go through `PlaybookUI.escapeHtml`.
 - Everything stops under `prefers-reduced-motion: reduce` (blob drift, spotlight, celebration); add new rules to the reduced-motion block at the end of `modern.css`.
+
+
+## 19. Workspace checklist custom items
+- Physical & Security Checklist has an Add item form. Custom items use ids `ws-custom-*`, can be removed; the 6 default items cannot. They are stored in `workspaceReset.checklist` and flow into the completeness check and the PDF unchanged. Never ask for passwords there.
